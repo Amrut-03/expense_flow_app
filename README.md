@@ -20,7 +20,7 @@
 - **On-device AI Assistant** - Chat about your spending with an LLM running locally, grounded in your own data via on-device embeddings (MiniLM + TensorFlow Lite) and a quantised vector index; answers include charts when useful
 - **Encrypted at Rest** - All local data is AES-256 encrypted, with the key held in the Android Keystore / iOS Keychain
 - **App Lock** - Optional fingerprint, face or device PIN lock
-- **Offline First + Cloud Sync** - Works fully offline; syncs to Cloud Firestore when connected, with conflict handling
+- **Offline First + Cloud Sync** - Works fully offline; syncs to Cloud Firestore when connected, with timestamp-based conflict detection
 - **Notifications** - Budget alerts, AI-written weekly digest, bill/EMI reminders, logging reminders at your usual time, actionable "payment detected" notifications and push
 - **Multi-language** - English, Hindi and Marathi
 - **Neumorphic Design** - Custom soft-UI widgets with light and dark themes
@@ -107,7 +107,7 @@ lib/
 ├── core/              # DI, router, theme, shared widgets, networking, errors,
 │                      # notifications, push, logging, encrypted storage
 ├── features/
-│   ├── ai/            # On-device AI assistant (Gemma, embeddings, retrieval, safety)
+│   ├── ai/            # On-device AI assistant (LLM, embeddings, retrieval, safety)
 │   ├── app_lock/      # Biometric / device-PIN app lock
 │   ├── auth/          # Email and Google sign-in
 │   ├── budget/        # Budget limits and sync
@@ -134,13 +134,13 @@ Each feature follows Clean Architecture: `data/` (models, datasources, repositor
 Every Hive box is opened with AES-256 encryption at startup by `SecureHive` (`lib/core/storage/`). The key is generated once and stored in the platform keystore. Existing plaintext data from older versions is migrated automatically on first launch.
 
 ### AI Assistant
-The chat assistant runs Google Gemma on-device. Expenses, budgets and summaries are turned into text chunks, embedded with MiniLM (TensorFlow Lite) and retrieved by similarity to ground answers in your own data. A rule-based safety policy declines investment, tax, loan and medical advice. See [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md).
+The chat assistant runs a small LLM fully on-device (Qwen2.5-0.5B-Instruct by default, via the `flutter_gemma` MediaPipe runtime; any supported `.task` model, such as Gemma, can be configured). Expenses, budgets and summaries are turned into text chunks, embedded with MiniLM (TensorFlow Lite) and retrieved with hybrid search (vector + keyword, fused with Reciprocal Rank Fusion) to ground answers in your own data. On phones with less than 3 GB RAM, or if the model can't start, a "lite mode" answers from the retrieved facts without the LLM. A rule-based safety policy declines investment, tax, loan and medical advice. See [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md).
 
 ### Recurring Expenses
 Recurring rules are stored locally. On each launch, any occurrences that fell due are created as normal expenses (with deterministic ids so re-runs never duplicate) and then synced.
 
 ### Sync Engine
-Local changes are marked pending and pushed to Cloud Firestore; remote changes are pulled and merged, with version-based conflict detection.
+Local changes are marked pending and pushed to Cloud Firestore; a failed item is marked `failed` and retried on the next push without aborting the batch. Remote changes are pulled and merged by comparing `updatedAt` timestamps against each record's `syncStatus`: remote edits only overwrite clean (synced) local copies, and when both sides changed the local edit is kept and marked `conflict`, then pushed on the next sync (last writer wins).
 
 ### Notifications
 Local notifications handle budget alerts and scheduled summaries; Firebase Cloud Messaging delivers server-sent pushes.
@@ -178,5 +178,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Flutter](https://flutter.dev/) - Build great layouts
 - [Neumorphic Toolkit](https://pub.dev/packages/neumorphic) - Inspired the custom UI
 - [FL Chart](https://pub.dev/packages/fl_chart) - For the charts
-- [Google Gemma](https://ai.google.dev/gemma) - On-device AI model
+- [flutter_gemma](https://pub.dev/packages/flutter_gemma) - On-device LLM runtime
+- [Qwen2.5](https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct) - Default on-device chat model
+- [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) - Sentence embeddings
 - [Firebase](https://firebase.google.com/) - Backend services
