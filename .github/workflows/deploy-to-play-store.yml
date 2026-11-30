@@ -101,7 +101,8 @@ jobs:
           releaseFiles: ${{ inputs.appbundle != 'false' && format('{0}/build/app/outputs/bundle/release/app-release.aab', github.workspace) || format('{0}/build/app/outputs/flutter-apk/app-release.apk', github.workspace) }}
           track: ${{ inputs.track || 'internal' }}
           status: completed
-          changesNotSentForReview: true
+          # Managed publishing is off for this app, so Play sends changes for
+          # review automatically and rejects changesNotSentForReview.
 
       - name: Play Store upload skipped notice
         if: steps.play_creds.outputs.available == 'false'
