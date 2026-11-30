@@ -81,8 +81,12 @@ jobs:
       # (not failed) and you grab the signed build from the artifact above.
       - name: Check Play Store credentials available
         id: play_creds
+        # Read the secret from env, not inline: the JSON contains quotes and
+        # newlines that break `[ -n "..." ]` when expanded into the script.
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_APP_SERVICE_ACCOUNT_JSON }}
         run: |
-          if [ -n "${{ secrets.PLAY_APP_SERVICE_ACCOUNT_JSON }}" ]; then
+          if [ -n "$PLAY_JSON" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
