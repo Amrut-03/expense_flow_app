@@ -8,29 +8,26 @@
 
 Download the APK on an Android phone, allow "Install unknown apps" for your browser when asked, and open it. Sign up with any email to get started. All versions are on the [Releases](https://github.com/Amrut-03/expense_flow_app/releases) page.
 
-<!--
-  Screenshots and demo: save phone screenshots in docs/screenshots/ with these names, then remove
-  this comment's opening and closing lines so the section shows on GitHub.
-
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01_dashboard.png" width="220" alt="Dashboard"/><br/><sub><b>Dashboard</b>: spending overview</sub></td>
-    <td align="center"><img src="docs/screenshots/02_add_expense.png" width="220" alt="Add expense"/><br/><sub><b>Add expense</b> (voice, receipt scan)</sub></td>
-    <td align="center"><img src="docs/screenshots/03_budgets.png" width="220" alt="Budgets"/><br/><sub><b>Budgets</b> and pace alerts</sub></td>
+    <td align="center"><img src="docs/screenshots/01_dashboard.png" width="220" alt="Dashboard"/><br/><sub><b>Dashboard</b>: spending and safe-to-spend</sub></td>
+    <td align="center"><img src="docs/screenshots/04_ai_assistant.png" width="220" alt="AI assistant"/><br/><sub><b>On-device AI assistant</b> with charts</sub></td>
+    <td align="center"><img src="docs/screenshots/03_budgets.png" width="220" alt="Budgets"/><br/><sub><b>Budgets</b> with usage and overspend</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/04_ai_assistant.png" width="220" alt="AI assistant"/><br/><sub><b>On-device AI assistant</b></sub></td>
-    <td align="center"><img src="docs/screenshots/05_shared_budget.png" width="220" alt="Shared budgets"/><br/><sub><b>Shared budgets</b> and splits</sub></td>
+    <td align="center"><img src="docs/screenshots/02_add_expense.png" width="220" alt="Add expense"/><br/><sub><b>Add expense</b>: receipt scan and voice</sub></td>
+    <td align="center"><img src="docs/screenshots/05_transaction_details.png" width="220" alt="Transaction details"/><br/><sub><b>Transaction details</b></sub></td>
     <td align="center"><img src="docs/screenshots/06_dark_mode.png" width="220" alt="Dark mode"/><br/><sub><b>Neumorphic dark theme</b></sub></td>
   </tr>
 </table>
 
 ## Demo
 
-Edit this README on github.com and drag an .mp4 (under 10 MB) onto this line; GitHub turns it into an inline player.
--->
+[![Watch the demo video](https://img.shields.io/badge/%E2%96%B6%20Watch-demo%20video%20%281%20min%29-EB7230?style=for-the-badge)](docs/demo/expenseflow_demo.webm)
+
+A one-minute walkthrough: dashboard, AI assistant, adding an expense, budgets and settings.
 
 ## Features
 
