@@ -2,6 +2,36 @@
 
 **ExpenseFlow** is a private, offline-first expense tracker built with Flutter. Track daily spending, manage budgets and ask an on-device AI assistant about your money: your data stays encrypted on your phone and the AI never sends it to a server.
 
+## Try the app
+
+[![Download APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?logo=android&logoColor=white&style=for-the-badge)](https://github.com/Amrut-03/expense_flow_app/releases/latest/download/ExpenseFlow.apk)
+
+Download the APK on an Android phone, allow "Install unknown apps" for your browser when asked, and open it. Sign up with any email to get started. All versions are on the [Releases](https://github.com/Amrut-03/expense_flow_app/releases) page.
+
+<!--
+  Screenshots and demo: save phone screenshots in docs/screenshots/ with these names, then remove
+  this comment's opening and closing lines so the section shows on GitHub.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01_dashboard.png" width="220" alt="Dashboard"/><br/><sub><b>Dashboard</b>: spending overview</sub></td>
+    <td align="center"><img src="docs/screenshots/02_add_expense.png" width="220" alt="Add expense"/><br/><sub><b>Add expense</b> (voice, receipt scan)</sub></td>
+    <td align="center"><img src="docs/screenshots/03_budgets.png" width="220" alt="Budgets"/><br/><sub><b>Budgets</b> and pace alerts</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04_ai_assistant.png" width="220" alt="AI assistant"/><br/><sub><b>On-device AI assistant</b></sub></td>
+    <td align="center"><img src="docs/screenshots/05_shared_budget.png" width="220" alt="Shared budgets"/><br/><sub><b>Shared budgets</b> and splits</sub></td>
+    <td align="center"><img src="docs/screenshots/06_dark_mode.png" width="220" alt="Dark mode"/><br/><sub><b>Neumorphic dark theme</b></sub></td>
+  </tr>
+</table>
+
+## Demo
+
+Edit this README on github.com and drag an .mp4 (under 10 MB) onto this line; GitHub turns it into an inline player.
+-->
+
 ## Features
 
 - **Smart Expense Tracking** - Add expenses in seconds with categories, merchant, payment method (Cash, Card, UPI, Bank Transfer) and notes
