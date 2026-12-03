@@ -25,9 +25,9 @@ Download the APK on an Android phone, allow "Install unknown apps" for your brow
 
 ## Demo
 
-[![Watch the demo video](https://img.shields.io/badge/%E2%96%B6%20Watch-demo%20video%20%281%20min%29-EB7230?style=for-the-badge)](docs/demo/expenseflow_demo.webm)
+[![Watch the demo video](https://img.shields.io/badge/%E2%96%B6%20Watch-demo%20video%20%281%20min%29-EB7230?style=for-the-badge)](https://github.com/Amrut-03/expense_flow_app/raw/main/docs/demo/expenseflow_demo.webm)
 
-A one-minute walkthrough: dashboard, AI assistant, adding an expense, budgets and settings.
+A one-minute walkthrough: dashboard, AI assistant, adding an expense and budgets (WebM, 9.5 MB).
 
 ## Features
 
