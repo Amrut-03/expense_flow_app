@@ -55,6 +55,13 @@
   "auth_logOut": "Log out",
   "auth_logOutQuestion": "Log out?",
   "auth_logOutSubtitle": "You will need to sign in again to access your data.",
+  "settings_deleteAccount": "Delete account",
+  "settings_deleteAccountQuestion": "Delete your account?",
+  "settings_deleteAccountBody": "This permanently deletes your ExpenseFlow account and the expenses, budgets, settings and reports stored with it, on this phone and in the cloud. You'll leave your groups; expenses you added to groups other people still use are kept so their balances add up. This can't be undone.",
+  "settings_deleteAccountPasswordHint": "Your password",
+  "settings_deleteAccountGoogleNote": "To confirm, you'll be asked to pick your Google account.",
+  "settings_deleteAccountConfirm": "Delete permanently",
+  "settings_accountDeleted": "Your account was deleted.",
   "auth_profileUpdated": "Profile updated",
 
   "settings_title": "Settings",

@@ -4,7 +4,8 @@
 // it does not run the Firestore emulator, so it cannot prove the rules
 // compile or that a given request is allowed or denied. It catches drift
 // between the repository and the rules (a renamed field, a new reason, a
-// changed size limit) and an accidental read/update/delete grant.
+// changed size limit), an accidental update grant, and read/delete grants
+// that reach other users' reports.
 
 import 'dart:io';
 
@@ -60,14 +61,30 @@ void main() {
     block = _code(_aiReportsBlock(File('firestore.rules').readAsStringSync()));
   });
 
-  test('allows only create: no read, get, list, update, delete or write', () {
+  test('allows create, plus read and delete of own reports; never update '
+      'or write', () {
     final allows = RegExp(r'allow\s+([a-z,\s]+):')
         .allMatches(block)
         .expand((m) => m.group(1)!.split(','))
         .map((s) => s.trim())
         .toList();
-    expect(allows, ['create']);
+    expect(allows..sort(), ['create', 'delete', 'read']);
   });
+
+  test(
+    'read and delete are scoped to resource.data.uid == request.auth.uid',
+    () {
+      final grant = RegExp(
+        r'allow\s+read\s*,\s*delete\s*:\s*if([^;]*);',
+      ).firstMatch(block);
+      expect(grant, isNotNull, reason: 'one "allow read, delete" statement');
+      final cond = grant!.group(1)!.replaceAll(RegExp(r'\s+'), ' ').trim();
+      expect(
+        cond,
+        'request.auth != null && resource.data.uid == request.auth.uid',
+      );
+    },
+  );
 
   test('no nested match under ai_reports', () {
     expect(block, isNot(contains('match ')));

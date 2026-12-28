@@ -165,6 +165,29 @@ class AppLocalizationsMr extends AppLocalizations {
       'आपल्या डेटामध्ये प्रवेश करण्यासाठी तुम्हाला पुन्हा साइन इन करावे लागेल.';
 
   @override
+  String get settings_deleteAccount => 'खाते हटवा';
+
+  @override
+  String get settings_deleteAccountQuestion => 'तुमचे खाते हटवायचे?';
+
+  @override
+  String get settings_deleteAccountBody =>
+      'यामुळे तुमचे ExpenseFlow खाते आणि त्यासोबत ठेवलेले खर्च, बजेट, सेटिंग्ज आणि रिपोर्ट या फोनवरून आणि क्लाउडमधून कायमचे हटवले जातील. तुम्ही तुमच्या गटांमधून बाहेर पडाल; इतर लोक अजूनही वापरत असलेल्या गटांमध्ये तुम्ही जोडलेले खर्च त्यांचा हिशेब बरोबर राहावा म्हणून तसेच राहतील. हे पूर्ववत करता येणार नाही.';
+
+  @override
+  String get settings_deleteAccountPasswordHint => 'तुमचा पासवर्ड';
+
+  @override
+  String get settings_deleteAccountGoogleNote =>
+      'खात्री करण्यासाठी तुम्हाला तुमचे Google खाते निवडण्यास सांगितले जाईल.';
+
+  @override
+  String get settings_deleteAccountConfirm => 'कायमचे हटवा';
+
+  @override
+  String get settings_accountDeleted => 'तुमचे खाते हटवले गेले.';
+
+  @override
   String get auth_profileUpdated => 'प्रोफाइल अपडेट झाले';
 
   @override

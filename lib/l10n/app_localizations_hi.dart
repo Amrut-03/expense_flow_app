@@ -166,6 +166,29 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपने डेटा तक पहुँचने के लिए आपको फिर से साइन इन करना होगा।';
 
   @override
+  String get settings_deleteAccount => 'खाता हटाएँ';
+
+  @override
+  String get settings_deleteAccountQuestion => 'अपना खाता हटाएँ?';
+
+  @override
+  String get settings_deleteAccountBody =>
+      'इससे आपका ExpenseFlow खाता और उसके साथ रखे गए खर्च, बजट, सेटिंग्स और रिपोर्ट इस फ़ोन और क्लाउड, दोनों से हमेशा के लिए हट जाएँगे। आप अपने समूहों से बाहर हो जाएँगे; जिन समूहों का दूसरे लोग अभी भी उपयोग करते हैं, उनमें आपके जोड़े गए खर्च बने रहेंगे ताकि उनका हिसाब सही रहे। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get settings_deleteAccountPasswordHint => 'आपका पासवर्ड';
+
+  @override
+  String get settings_deleteAccountGoogleNote =>
+      'पुष्टि के लिए आपसे अपना Google खाता चुनने को कहा जाएगा।';
+
+  @override
+  String get settings_deleteAccountConfirm => 'हमेशा के लिए हटाएँ';
+
+  @override
+  String get settings_accountDeleted => 'आपका खाता हटा दिया गया।';
+
+  @override
   String get auth_profileUpdated => 'प्रोफ़ाइल अपडेट हो गई';
 
   @override

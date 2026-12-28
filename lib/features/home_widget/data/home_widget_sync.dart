@@ -60,6 +60,18 @@ class HomeWidgetSync {
     }
   }
 
+  /// Blanks the widget (amounts hidden, nothing spent), for example after
+  /// the account is deleted.
+  Future<void> clear() => push(
+    const HomeWidgetSnapshot(
+      date: '',
+      safeToSpend: null,
+      spentToday: '',
+      overBudget: false,
+      hidden: true,
+    ),
+  );
+
   /// Route for a widget tap URI like `expenseflow://add-expense`.
   static String? routeFor(Uri? uri) =>
       uri == null ? null : routes[uri.host];
