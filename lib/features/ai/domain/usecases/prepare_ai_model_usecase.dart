@@ -23,7 +23,27 @@ class PrepareAiModelUseCase {
     required this.gemma,
     required this.device,
     this.minRamMb = AdaptiveAnswerStrategy.defaultMinRamMb,
-  });
+    this.downloadSizeMb = 547,
+    Future<bool> Function()? isOnMobileData,
+  }) : _isOnMobileData = isOnMobileData ?? _never;
+
+  static Future<bool> _never() async => false;
+
+  /// Size of the default model download, shown before it starts.
+  final int downloadSizeMb;
+
+  final Future<bool> Function() _isOnMobileData;
+
+  /// Whether the phone is on mobile data only (no Wi-Fi or Ethernet), so the
+  /// user should confirm a large download first. A failed check counts as
+  /// not mobile, since the download stays the user's choice either way.
+  Future<bool> isOnMobileData() async {
+    try {
+      return await _isOnMobileData();
+    } catch (_) {
+      return false;
+    }
+  }
 
   final GemmaManager gemma;
   final DeviceCapability device;

@@ -33,6 +33,14 @@ class GemmaModelConfig {
   /// Model URL installed by [GemmaManager.installDefaultModel].
   final String? defaultModelUrl;
 
+  /// Expected SHA-256 (lowercase hex) of the file at [defaultModelUrl].
+  /// When set with [defaultModelSizeBytes], a downloaded default model that
+  /// doesn't match is deleted instead of being loaded.
+  final String? defaultModelSha256;
+
+  /// Expected size in bytes of the file at [defaultModelUrl].
+  final int? defaultModelSizeBytes;
+
   /// HuggingFace token for [defaultModelUrl] when it points to a gated model.
   ///
   /// Only needed for gated repos. Never commit a real token.
@@ -45,6 +53,8 @@ class GemmaModelConfig {
     this.maxOutputTokens = 256,
     this.applyChatMlTemplate = false,
     this.defaultModelUrl,
+    this.defaultModelSha256,
+    this.defaultModelSizeBytes,
     this.huggingFaceToken,
   }) : assert(maxOutputTokens > 0 && maxOutputTokens < maxTokens);
 }

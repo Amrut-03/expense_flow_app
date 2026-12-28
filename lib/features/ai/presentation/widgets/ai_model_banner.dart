@@ -15,22 +15,32 @@ class AiModelBanner extends StatelessWidget {
 
   final NeuPalette palette;
 
-  /// Size of the default model file (Qwen2.5-0.5B q8, ~547 MB).
-  static const _modelSize = '550 MB';
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AiModelCubit, AiModelState>(
       builder: (context, state) {
         final cubit = context.read<AiModelCubit>();
+        final size = '${cubit.downloadSizeMb} MB';
         final child = switch (state.phase) {
           AiModelPhase.checking ||
           AiModelPhase.liteOnly ||
           AiModelPhase.ready => null,
           AiModelPhase.notInstalled => _row(
-            'Download the AI model ($_modelSize, Wi-Fi recommended) for '
+            'Download the AI model ($size, Wi-Fi recommended) for '
             'written answers. Until then you get quick facts from your data.',
-            action: _action('Download', cubit.download),
+            action: _action('Download', cubit.requestDownload),
+          ),
+          AiModelPhase.confirmMobileData => _row(
+            'You\'re on mobile data. The AI model is $size. Download it '
+            'anyway, or wait for Wi-Fi?',
+            action: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _action('Not now', cubit.declineDownload),
+                SizedBox(width: 8.w),
+                _action('Download', cubit.download),
+              ],
+            ),
           ),
           AiModelPhase.downloading => _progress(
             'Downloading AI model… ${state.progress}%',

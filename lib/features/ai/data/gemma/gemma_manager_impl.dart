@@ -2,6 +2,8 @@ import 'package:expense_flow_app/core/logging/ai_perf.dart';
 import 'dart:async';
 
 import 'package:flutter_gemma/flutter_gemma.dart';
+
+import 'model_integrity.dart';
 import 'package:flutter_gemma_mediapipe/flutter_gemma_mediapipe.dart';
 import '../../domain/services/gemma/gemma_manager.dart';
 import 'gemma_model_config.dart';
@@ -87,6 +89,45 @@ class GemmaManagerImpl implements GemmaManager {
 
     // A model loaded before this install is no longer the active one.
     await _releaseModel();
+
+    if (url == config.defaultModelUrl) await _verifyDefaultModel(force: true);
+  }
+
+  /// Checks the default model against its pinned size and SHA-256, so a
+  /// changed or corrupted upstream file is never loaded into the native
+  /// runtime. Runs after a download ([force]: always hashes) and before every
+  /// load (hashes once, then trusts a marker while the size matches), which
+  /// also covers a check interrupted by the app being killed and models
+  /// installed by earlier builds. A mismatch removes the file and throws.
+  Future<void> _verifyDefaultModel({bool force = false}) async {
+    final url = config.defaultModelUrl;
+    final sha = config.defaultModelSha256;
+    final size = config.defaultModelSizeBytes;
+    if (url == null || sha == null || size == null) return;
+
+    final fileName = Uri.parse(url).pathSegments.last;
+    final path = await FlutterGemma.getModelPath(fileName);
+    final sw = Stopwatch()..start();
+    final ok = await verifyModelFileOnce(
+      path,
+      sizeBytes: size,
+      sha256Hex: sha,
+      force: force,
+    );
+    aiPerf('gemma model verify ${sw.elapsedMilliseconds}ms (ok=$ok)');
+    if (ok) return;
+
+    try {
+      await FlutterGemma.uninstallModel(fileName);
+    } catch (_) {
+      // Already gone or never registered; the identity is cleared below.
+    }
+    try {
+      await FlutterGemma.clearActiveInferenceIdentity();
+    } catch (_) {}
+    throw const ModelIntegrityException(
+      'The downloaded AI model did not match the expected file.',
+    );
   }
 
   @override
@@ -284,6 +325,7 @@ class GemmaManagerImpl implements GemmaManager {
 
   Future<InferenceModel> _loadModel() async {
     try {
+      await _verifyDefaultModel();
       final sw = Stopwatch()..start();
       final m = await FlutterGemma.getActiveModel(maxTokens: config.maxTokens);
       aiPerf('gemma model load ${sw.elapsedMilliseconds}ms');
