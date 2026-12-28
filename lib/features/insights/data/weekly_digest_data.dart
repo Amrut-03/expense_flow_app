@@ -32,6 +32,9 @@ class GemmaDigestWriter implements DigestWriter {
   }
 
   @override
+  bool get isLoaded => gemma.isModelLoaded;
+
+  @override
   Future<String> rewrite(List<String> facts) async {
     final prompt =
         'Rewrite these facts as a friendly weekly digest:\n'
@@ -50,6 +53,7 @@ class HiveDigestCache implements DigestCache {
   final Box<dynamic> box;
 
   static const _key = 'weekly_digest_ai';
+  static const _attemptKey = 'weekly_digest_ai_attempt';
 
   @override
   ({String factsKey, List<String> lines, DateTime writtenAt})? read() {
@@ -74,4 +78,14 @@ class HiveDigestCache implements DigestCache {
       'writtenAt': writtenAt.millisecondsSinceEpoch,
     });
   }
+
+  @override
+  DateTime? lastAttemptAt() {
+    final at = box.get(_attemptKey);
+    return at is int ? DateTime.fromMillisecondsSinceEpoch(at) : null;
+  }
+
+  @override
+  Future<void> markAttempt(DateTime at) =>
+      box.put(_attemptKey, at.millisecondsSinceEpoch);
 }

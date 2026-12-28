@@ -26,6 +26,11 @@ abstract interface class GemmaManager {
   /// run.
   Future<bool> hasActiveModel();
 
+  /// Whether the model is already in memory, so generating would not have to
+  /// load it first. Background work (the weekly digest) uses this to avoid
+  /// loading ~550 MB just for itself.
+  bool get isModelLoaded;
+
   /// Returns whether the model identified by [modelId] is installed.
   Future<bool> isModelDownloaded({required String modelId});
 

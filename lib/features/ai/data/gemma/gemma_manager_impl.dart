@@ -32,6 +32,14 @@ class GemmaManagerImpl implements GemmaManager {
   /// The loaded model. Memoised for the same reason as [_runtimeReady].
   Future<InferenceModel>? _model;
 
+  /// True once [_model] has finished loading, until it is released.
+  bool _modelLoaded = false;
+
+  /// [_model] is cleared by a release, so a load that finishes after being
+  /// released doesn't count as loaded.
+  @override
+  bool get isModelLoaded => _modelLoaded && _model != null;
+
   /// The session of the latest answer. Kept open after the answer ends and
   /// closed only when the next session is opened (or on [dispose]).
   InferenceModelSession? _session;
@@ -279,9 +287,11 @@ class GemmaManagerImpl implements GemmaManager {
       final sw = Stopwatch()..start();
       final m = await FlutterGemma.getActiveModel(maxTokens: config.maxTokens);
       aiPerf('gemma model load ${sw.elapsedMilliseconds}ms');
+      _modelLoaded = true;
       return m;
     } catch (_) {
       _model = null;
+      _modelLoaded = false;
       rethrow;
     }
   }
@@ -289,6 +299,7 @@ class GemmaManagerImpl implements GemmaManager {
   Future<void> _releaseModel() async {
     final pending = _model;
     _model = null;
+    _modelLoaded = false;
     if (pending == null) return;
     try {
       await (await pending).close();
