@@ -140,6 +140,18 @@ class _VoiceEntryView extends StatelessWidget {
                     s.failure == SpeechFailure.languageUnavailableOffline &&
                     s.onDevice) ...[
                   SizedBox(height: 8.h),
+                  // Disclose where the audio goes before the user opts in,
+                  // not after the microphone is already streaming.
+                  Text(
+                    l10n.voice_onlineNote,
+                    key: const Key('voice_onlineDisclosure'),
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.manrope(
+                      fontSize: 12.sp,
+                      color: palette.textDark,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
                   TextButton(
                     onPressed: cubit.retryOnline,
                     child: Text(

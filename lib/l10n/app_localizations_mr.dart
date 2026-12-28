@@ -1159,7 +1159,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get voice_onlineNote =>
-      'ऑनलाइन ओळख: तुमचा आवाज डिव्हाइसच्या स्पीच सेवेला (उदा. Google) जातो. खर्चाचा डेटा फोनवरच राहतो.';
+      'ऑनलाइन ओळख तुमच्या आवाजाचे रेकॉर्डिंग मजकुरात बदलण्यासाठी इंटरनेटवरून तुमच्या फोनच्या स्पीच सेवेला (उदा. Google) पाठवते.';
 
   @override
   String get voice_useOnline => 'ऑनलाइन ओळख वापरा';
