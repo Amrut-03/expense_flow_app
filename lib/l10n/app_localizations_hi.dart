@@ -1156,7 +1156,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get voice_onlineNote =>
-      'ऑनलाइन पहचान: आपकी आवाज़ डिवाइस की स्पीच सेवा (जैसे Google) को जाती है। खर्च का डेटा फ़ोन पर ही रहता है।';
+      'ऑनलाइन पहचान आपकी आवाज़ की रिकॉर्डिंग को टेक्स्ट में बदलने के लिए इंटरनेट से आपके फ़ोन की स्पीच सेवा (जैसे Google) को भेजती है।';
 
   @override
   String get voice_useOnline => 'ऑनलाइन पहचान इस्तेमाल करें';

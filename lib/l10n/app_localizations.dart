@@ -2113,7 +2113,7 @@ abstract class AppLocalizations {
   /// No description provided for @voice_onlineNote.
   ///
   /// In en, this message translates to:
-  /// **'Online recognition: your voice is sent to the device\'s speech service (e.g. Google). Expense data stays on your phone.'**
+  /// **'Online recognition sends your voice recording to your phone\'s speech service (e.g. Google) over the internet to turn it into text.'**
   String get voice_onlineNote;
 
   /// No description provided for @voice_useOnline.

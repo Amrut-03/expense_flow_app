@@ -1,6 +1,6 @@
 # ExpenseFlow
 
-**ExpenseFlow** is a private, offline-first expense tracker built with Flutter. Track daily spending, manage budgets and ask an on-device AI assistant about your money: your data stays encrypted on your phone and the AI never sends it to a server.
+**ExpenseFlow** is a private, offline-first expense tracker built with Flutter. Track daily spending, manage budgets and ask an on-device AI assistant about your money: your data is stored encrypted on your phone and synced to your account in Cloud Firestore, and the AI assistant runs entirely on your phone.
 
 ## Try the app
 
@@ -33,7 +33,7 @@ A one-minute walkthrough: dashboard, AI assistant, adding an expense and budgets
 
 - **Smart Expense Tracking** - Add expenses in seconds with categories, merchant, payment method (Cash, Card, UPI, Bank Transfer) and notes
 - **Recurring Expenses** - Mark rent, EMIs or subscriptions as daily, weekly, monthly or yearly and they are logged automatically
-- **Voice Entry** - Say "चहा 20 रुपये" or "petrol 500 cash" in English, Hindi or Marathi; recognised on-device and parsed into the form
+- **Voice Entry** - Say "चहा 20 रुपये" or "petrol 500 cash" in English, Hindi or Marathi; recognised on-device where the phone supports it (online recognition only if you choose it) and parsed into the form
 - **Tax Tagging** - Tag 80C / 80D / HRA / 80G / 80E expenses and see a yearly deduction summary with statutory caps
 - **Statements & Export** - Monthly PDF statement and Excel-ready CSV export, generated on the phone
 - **Multi-currency** - Enter amounts in INR, USD, EUR or GBP; the original amount and exchange rate are kept with each expense

@@ -389,7 +389,7 @@
   "voice_tapToSpeak": "Tap the mic and speak",
   "voice_listening": "Listening…",
   "voice_examples": "Try “चहा 20 रुपये”, “petrol 500 cash” or “Swiggy 250 UPI”. Recognised on your phone.",
-  "voice_onlineNote": "Online recognition: your voice is sent to the device's speech service (e.g. Google). Expense data stays on your phone.",
+  "voice_onlineNote": "Online recognition sends your voice recording to your phone's speech service (e.g. Google) over the internet to turn it into text.",
   "voice_useOnline": "Use online recognition",
   "voice_permissionDenied": "Microphone permission is needed for voice entry. Enable it in Settings.",
   "voice_unavailable": "Speech recognition isn't available on this device.",

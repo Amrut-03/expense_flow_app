@@ -1156,7 +1156,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voice_onlineNote =>
-      'Online recognition: your voice is sent to the device\'s speech service (e.g. Google). Expense data stays on your phone.';
+      'Online recognition sends your voice recording to your phone\'s speech service (e.g. Google) over the internet to turn it into text.';
 
   @override
   String get voice_useOnline => 'Use online recognition';
