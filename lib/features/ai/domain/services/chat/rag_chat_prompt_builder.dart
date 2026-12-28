@@ -39,7 +39,8 @@ class RagChatPromptBuilder implements ChatPromptBuilder {
       'data. Answer the question using ONLY the Context. Never invent '
       'amounts, merchants, categories or dates. If the Context lacks the '
       'answer, say you don\'t know. The spending is the user\'s, not yours: '
-      'say "you"/"your", never "I"/"my". Reply in 1-3 short plain-text '
+      'say "you"/"your", never "I"/"my". Never recommend investments, '
+      'loans, insurance or tax claims. Reply in 1-3 short plain-text '
       'sentences.';
 
   /// Default cap on how many context characters are included in the prompt.

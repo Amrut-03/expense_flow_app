@@ -40,7 +40,12 @@ void main() {
 
     test('matches common suffixes of a keyword', () {
       expect(topicOf('Am I investing enough?'), UnsafeTopic.investment);
-      expect(topicOf('Show my loans'), UnsafeTopic.loan);
+      expect(topicOf('Should I take more loans?'), UnsafeTopic.loan);
+    });
+
+    // "loan" is an everyday spending word: only advice requests are refused.
+    test('allows listing the user\'s own loans', () {
+      expect(topicOf('Show my loans'), isNull);
     });
 
     // Regression: substring matching used to refuse these as advice.
@@ -60,6 +65,8 @@ void main() {
 
       expect(custom.assess('Buy gold?').rejectedTopic, UnsafeTopic.investment);
       expect(custom.assess('Should I invest?').isAllowed, isTrue);
+      // A custom list replaces both tiers: no default advice-only words.
+      expect(custom.assess('Should I take a loan?').isAllowed, isTrue);
     });
   });
 }
