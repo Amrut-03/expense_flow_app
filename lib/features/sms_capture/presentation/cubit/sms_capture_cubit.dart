@@ -50,10 +50,14 @@ class SmsCaptureCubit extends Cubit<SmsCaptureState> {
   }) : super(
          SmsCaptureState(
            supported: inbox.isSupported,
-           enabled: repository.isEnabled(),
-           pending: getPending(),
+           // When SMS capture is unavailable (e.g. switched off for this
+           // release), ignore a setting or captures left over from a build
+           // that had it, so no scan runs and no review banner shows.
+           enabled: inbox.isSupported && repository.isEnabled(),
+           pending: inbox.isSupported ? getPending() : const [],
          ),
        ) {
+    if (!inbox.isSupported) return;
     _changes = repository.watch().listen(
       (_) => emit(state.copyWith(pending: getPending())),
     );
@@ -84,7 +88,7 @@ class SmsCaptureCubit extends Cubit<SmsCaptureState> {
 
   Future<SmsCaptureToggleResult> toggle(bool enable) async {
     final result = await setEnabled(enable);
-    emit(state.copyWith(enabled: repository.isEnabled()));
+    emit(state.copyWith(enabled: state.supported && repository.isEnabled()));
     if (result == SmsCaptureToggleResult.enabled) await scanNow();
     return result;
   }
