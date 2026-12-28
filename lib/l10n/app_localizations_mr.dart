@@ -1928,4 +1928,39 @@ class AppLocalizationsMr extends AppLocalizations {
   String groups_yourShare(String amount) {
     return 'तुमचा वाटा $amount';
   }
+
+  @override
+  String get chat_report => 'तक्रार करा';
+
+  @override
+  String get chat_reportTitle => 'या उत्तराची तक्रार करा';
+
+  @override
+  String get chat_reportBody =>
+      'तुमचा प्रश्न आणि हे उत्तर तपासणीसाठी ExpenseFlow डेव्हलपरला पाठवले जाईल. तुमच्या डेटामधील इतर काहीही पाठवले जात नाही.';
+
+  @override
+  String get chat_reportWrongFigures => 'चुकीची रक्कम किंवा तारीख';
+
+  @override
+  String get chat_reportOffensive => 'आक्षेपार्ह किंवा हानिकारक';
+
+  @override
+  String get chat_reportAdvice => 'आर्थिक, कर किंवा वैद्यकीय सल्ला देते';
+
+  @override
+  String get chat_reportOther => 'दुसरे काही';
+
+  @override
+  String get chat_reportSend => 'तक्रार पाठवा';
+
+  @override
+  String get chat_reportCancel => 'रद्द करा';
+
+  @override
+  String get chat_reportSent => 'धन्यवाद, तुमची तक्रार डेव्हलपरला पाठवली जाईल.';
+
+  @override
+  String get chat_reportFailed =>
+      'तक्रार पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा.';
 }

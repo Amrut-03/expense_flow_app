@@ -1926,4 +1926,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String groups_yourShare(String amount) {
     return 'आपका हिस्सा $amount';
   }
+
+  @override
+  String get chat_report => 'रिपोर्ट करें';
+
+  @override
+  String get chat_reportTitle => 'इस जवाब की रिपोर्ट करें';
+
+  @override
+  String get chat_reportBody =>
+      'आपका सवाल और यह जवाब समीक्षा के लिए ExpenseFlow डेवलपर को भेजा जाएगा। आपके डेटा से और कुछ नहीं भेजा जाता।';
+
+  @override
+  String get chat_reportWrongFigures => 'गलत रकम या तारीख';
+
+  @override
+  String get chat_reportOffensive => 'आपत्तिजनक या हानिकारक';
+
+  @override
+  String get chat_reportAdvice => 'वित्तीय, टैक्स या मेडिकल सलाह देता है';
+
+  @override
+  String get chat_reportOther => 'कुछ और';
+
+  @override
+  String get chat_reportSend => 'रिपोर्ट भेजें';
+
+  @override
+  String get chat_reportCancel => 'रद्द करें';
+
+  @override
+  String get chat_reportSent => 'धन्यवाद, आपकी रिपोर्ट डेवलपर को भेजी जाएगी।';
+
+  @override
+  String get chat_reportFailed =>
+      'रिपोर्ट नहीं भेजी जा सकी। कृपया फिर से कोशिश करें।';
 }

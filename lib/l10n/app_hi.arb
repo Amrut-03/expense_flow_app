@@ -547,5 +547,16 @@
   "groups_errorPayer": "किसने दिया चुनें",
   "groups_errorShares": "हिस्सों का जोड़ रकम के बराबर होना चाहिए",
   "groups_you": "आप",
-  "groups_yourShare": "आपका हिस्सा {amount}"
+  "groups_yourShare": "आपका हिस्सा {amount}",
+  "chat_report": "रिपोर्ट करें",
+  "chat_reportTitle": "इस जवाब की रिपोर्ट करें",
+  "chat_reportBody": "आपका सवाल और यह जवाब समीक्षा के लिए ExpenseFlow डेवलपर को भेजा जाएगा। आपके डेटा से और कुछ नहीं भेजा जाता।",
+  "chat_reportWrongFigures": "गलत रकम या तारीख",
+  "chat_reportOffensive": "आपत्तिजनक या हानिकारक",
+  "chat_reportAdvice": "वित्तीय, टैक्स या मेडिकल सलाह देता है",
+  "chat_reportOther": "कुछ और",
+  "chat_reportSend": "रिपोर्ट भेजें",
+  "chat_reportCancel": "रद्द करें",
+  "chat_reportSent": "धन्यवाद, आपकी रिपोर्ट डेवलपर को भेजी जाएगी।",
+  "chat_reportFailed": "रिपोर्ट नहीं भेजी जा सकी। कृपया फिर से कोशिश करें।"
 }

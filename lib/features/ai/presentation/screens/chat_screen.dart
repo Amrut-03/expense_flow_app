@@ -20,6 +20,10 @@ import '../bloc/chat_event.dart';
 import '../bloc/chat_state.dart';
 import '../cubit/ai_model_cubit.dart';
 import '../widgets/ai_model_banner.dart';
+import '../widgets/report_answer_sheet.dart';
+import '../../domain/entities/ai_answer_report.dart';
+import '../../domain/usecases/report_ai_answer_usecase.dart';
+import 'package:expense_flow_app/l10n/app_localizations.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -111,6 +115,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         final isLast = index == items.length - 1;
                         return _MessageBubble(
                               message: items[index],
+                              question: _questionBefore(items, index),
                               palette: palette,
                             )
                             .animate(
@@ -153,6 +158,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _Message(
           text: ChatBloc.cleanAnswer(state.tokens.join()),
           isUser: false,
+          // Still streaming: no Copy/Report on a half-written answer.
+          isStreaming: true,
         ),
       );
     } else if (state is ChatError) {
@@ -480,6 +487,7 @@ class _Message {
   final bool isUser;
   final bool isTyping;
   final bool isError;
+  final bool isStreaming;
   final AnswerChart? chart;
 
   const _Message({
@@ -487,6 +495,7 @@ class _Message {
     required this.isUser,
     this.isTyping = false,
     this.isError = false,
+    this.isStreaming = false,
     this.chart,
   });
 
@@ -494,10 +503,25 @@ class _Message {
       const _Message(text: '', isUser: false, isTyping: true);
 }
 
+/// The user's question an answer at [index] replies to, or '' if none.
+String _questionBefore(List<_Message> items, int index) {
+  for (var i = index - 1; i >= 0; i--) {
+    if (items[i].isUser) return items[i].text;
+  }
+  return '';
+}
+
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.palette});
+  const _MessageBubble({
+    required this.message,
+    required this.question,
+    required this.palette,
+  });
 
   final _Message message;
+
+  /// The question this answer replies to; sent with a report.
+  final String question;
   final NeuPalette palette;
 
   @override
@@ -568,30 +592,60 @@ class _MessageBubble extends StatelessWidget {
                 ),
               ),
             )
-          else if (!isUser && !message.isTyping)
-            GestureDetector(
-              onTap: () => _copy(context),
-              child: Padding(
-                padding: EdgeInsets.only(left: 8.w, bottom: 4.h),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.copy_rounded,
-                      size: 14.sp,
-                      color: palette.textMuted,
+          else if (!isUser && !message.isTyping && !message.isStreaming)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: () => _copy(context),
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 8.w, bottom: 4.h),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.copy_rounded,
+                          size: 14.sp,
+                          color: palette.textMuted,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'Copy',
+                          style: AppTextStyles.manrope(
+                            fontSize: 11.sp,
+                            color: palette.textMuted,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      'Copy',
-                      style: AppTextStyles.manrope(
-                        fontSize: 11.sp,
-                        color: palette.textMuted,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                GestureDetector(
+                  key: const Key('chat_reportAnswer'),
+                  onTap: () => _report(context),
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 16.w, bottom: 4.h),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.flag_outlined,
+                          size: 14.sp,
+                          color: palette.textMuted,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          AppLocalizations.of(context).chat_report,
+                          style: AppTextStyles.manrope(
+                            fontSize: 11.sp,
+                            color: palette.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
         ],
       ),
@@ -604,6 +658,28 @@ class _MessageBubble extends StatelessWidget {
       context: context,
       message: 'Answer copied to clipboard',
       type: NeuSnackBarType.success,
+    );
+  }
+
+  Future<void> _report(BuildContext context) async {
+    final reportAnswer = context.read<ReportAiAnswerUseCase>();
+    final l10n = AppLocalizations.of(context);
+    final reason = await ReportAnswerSheet.show(context);
+    if (reason == null || !context.mounted) return;
+
+    final result = await reportAnswer(
+      AiAnswerReport(
+        question: question,
+        answer: message.text,
+        reason: reason,
+        generative: FeatureFlags.generativeAi,
+      ),
+    );
+    if (!context.mounted) return;
+    NeuSnackBar.show(
+      context: context,
+      message: result.isRight() ? l10n.chat_reportSent : l10n.chat_reportFailed,
+      type: result.isRight() ? NeuSnackBarType.success : NeuSnackBarType.error,
     );
   }
 
