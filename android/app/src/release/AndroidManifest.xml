@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- SMS auto-detect is off for this release (FeatureFlags.smsCapture):
+         Play rejects READ_SMS without an approved SMS permissions
+         declaration. Delete this file once the declaration is approved. -->
+    <uses-permission
+        android:name="android.permission.READ_SMS"
+        tools:node="remove" />
+</manifest>

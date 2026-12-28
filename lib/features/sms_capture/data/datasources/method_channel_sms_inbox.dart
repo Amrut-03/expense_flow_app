@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../../../../core/config/feature_flags.dart';
+
 import '../../domain/entities/captured_transaction.dart';
 import '../../domain/repositories/sms_capture_repository.dart';
 
@@ -10,7 +12,7 @@ class MethodChannelSmsInbox implements SmsInbox {
   static const _channel = MethodChannel('com.nextgen.expenseflow/sms');
 
   @override
-  bool get isSupported => Platform.isAndroid;
+  bool get isSupported => FeatureFlags.smsCapture && Platform.isAndroid;
 
   @override
   Future<bool> hasPermission() async {
