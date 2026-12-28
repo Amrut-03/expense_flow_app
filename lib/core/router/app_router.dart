@@ -317,6 +317,8 @@ class AppRouter {
                 path: '/chat',
                 builder: (context, state) => MultiBlocProvider(
                   providers: [
+                    // Owns a fresh bloc (registered as a factory); closed
+                    // when sign-out tears down the shell.
                     BlocProvider(create: (_) => sl<ChatBloc>()),
                     // Singleton that must outlive the screen (a download keeps
                     // running when the user switches tabs), so not closed here.

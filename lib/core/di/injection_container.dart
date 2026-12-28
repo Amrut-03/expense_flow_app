@@ -1025,9 +1025,13 @@ Future<void> initDependencyInjection() async {
   // Singleton so a model download survives leaving the chat screen.
   sl.registerLazySingleton(() => AiModelCubit(sl<PrepareAiModelUseCase>()));
 
-  // Lazy singleton: the conversation survives navigation away from and back
-  // to the chat screen, but is rebuilt fresh on app restart.
-  sl.registerLazySingleton(
+  // Factory, owned and closed by the /chat route's BlocProvider. The tab shell
+  // (StatefulShellRoute.indexedStack) keeps the chat tab alive while the user
+  // switches tabs, so the conversation survives navigation. Signing out leaves
+  // the shell for /login, which closes this bloc; the next sign-in gets a fresh
+  // one, so a user never sees the previous user's conversation. Not a
+  // singleton: get_it would keep handing out the closed instance.
+  sl.registerFactory(
     () => ChatBloc(
       askQuestion: sl<AskQuestionUseCase>(),
       embedPendingChunks: sl<EmbedPendingChunksUseCase>(),
