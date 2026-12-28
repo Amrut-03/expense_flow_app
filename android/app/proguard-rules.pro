@@ -12,6 +12,12 @@
 -dontwarn com.google.android.play.core.tasks.Task
 
 # MediaPipe / AutoValue (used by flutter_gemma_mediapipe)
+# The plugin ships these keep rules too; repeated here so the on-device model
+# keeps working if a plugin update drops them. MediaPipe's native code finds
+# these classes by name, so R8 must not rename or remove them.
+-keep class com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+-dontwarn com.google.protobuf.**
 -dontwarn com.google.auto.value.extension.memoized.Memoized
 -dontwarn com.google.mediapipe.proto.CalculatorProfileProto$CalculatorProfile
 -dontwarn com.google.mediapipe.proto.GraphTemplateProto$CalculatorGraphTemplate

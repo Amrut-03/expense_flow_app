@@ -9,7 +9,8 @@ on:
           - internal
           - alpha
           - beta
-          - production
+        # No production option: promote a tested build in Play Console with a
+        # staged rollout, so a bad release can be halted before 100% of users.
         default: internal
       appbundle:
         description: "Build an Android App Bundle (AAB). Uncheck to build an APK."
@@ -57,11 +58,15 @@ jobs:
             exit 1
           fi
           echo "${{ secrets.ENV_FILE_BASE64 }}" | base64 --decode > .env
+      # After .env is recreated: it is a bundled asset, so tests can't build
+      # without it.
+      - name: Run tests
+        run: flutter test
       - name: Build release AAB
-        if: inputs.appbundle != 'false' || github.event_name != 'workflow_dispatch'
+        if: github.event_name != 'workflow_dispatch' || inputs.appbundle
         run: flutter build appbundle --release
       - name: Build release APK
-        if: inputs.appbundle == 'false' && github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.appbundle
         run: flutter build apk --release
 
       # Always upload the signed build as a downloadable Actions artifact,
@@ -98,7 +103,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_APP_SERVICE_ACCOUNT_JSON }}
           packageName: com.nextgen.expenseflowapp
-          releaseFiles: ${{ inputs.appbundle != 'false' && format('{0}/build/app/outputs/bundle/release/app-release.aab', github.workspace) || format('{0}/build/app/outputs/flutter-apk/app-release.apk', github.workspace) }}
+          releaseFiles: ${{ (github.event_name != 'workflow_dispatch' || inputs.appbundle) && format('{0}/build/app/outputs/bundle/release/app-release.aab', github.workspace) || format('{0}/build/app/outputs/flutter-apk/app-release.apk', github.workspace) }}
           track: ${{ inputs.track || 'internal' }}
           status: completed
           # Managed publishing is off for this app, so Play sends changes for
