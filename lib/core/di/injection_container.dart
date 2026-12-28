@@ -1,3 +1,4 @@
+import '../config/feature_flags.dart';
 import '../constants/expense_category.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart' show Locale;
@@ -979,23 +980,30 @@ Future<void> initDependencyInjection() async {
   sl.registerLazySingleton<AiSafetyPolicy>(() => RuleBasedAiSafetyPolicy());
 
   sl.registerLazySingleton<DeviceCapability>(() => DeviceInfoCapability());
+  // Production answers from facts computed in Dart (see
+  // FeatureFlags.generativeAi); the on-device model writes answers only in
+  // builds that turn the flag on.
   sl.registerLazySingleton<AnswerStrategy>(
-    () => AdaptiveAnswerStrategy(
-      primary: GemmaAnswerStrategy(
-        promptBuilder: sl<ChatPromptBuilder>(),
-        gemma: sl<GemmaManager>(),
-      ),
-      fallback: const TemplateAnswerStrategy(),
-      modelMissingFallback: const TemplateAnswerStrategy(
-        note: TemplateAnswerStrategy.modelMissingNote,
-      ),
-      device: sl<DeviceCapability>(),
-      onFallback: (reason) => AppLogBuffer.instance.captureError(
-        'ai.liteMode',
-        reason,
-        StackTrace.current,
-      ),
-    ),
+    () => FeatureFlags.generativeAi
+        ? AdaptiveAnswerStrategy(
+            primary: GemmaAnswerStrategy(
+              promptBuilder: sl<ChatPromptBuilder>(),
+              gemma: sl<GemmaManager>(),
+            ),
+            fallback: const TemplateAnswerStrategy(),
+            modelMissingFallback: const TemplateAnswerStrategy(
+              note: TemplateAnswerStrategy.modelMissingNote,
+            ),
+            device: sl<DeviceCapability>(),
+            onFallback: (reason) => AppLogBuffer.instance.captureError(
+              'ai.liteMode',
+              reason,
+              StackTrace.current,
+            ),
+          )
+        : const TemplateAnswerStrategy(
+            note: TemplateAnswerStrategy.factsOnlyNote,
+          ),
   );
 
   sl.registerLazySingleton(
@@ -1156,10 +1164,12 @@ Future<void> initDependencyInjection() async {
       expenseRepository: sl<ExpenseRepository>(),
       budgetRepository: sl<BudgetRepository>(),
       recurringRepository: sl<RecurringExpenseRepository>(),
-      writer: GemmaDigestWriter(
-        gemma: sl<GemmaManager>(),
-        device: sl<DeviceCapability>(),
-      ),
+      writer: FeatureFlags.generativeAi
+          ? GemmaDigestWriter(
+              gemma: sl<GemmaManager>(),
+              device: sl<DeviceCapability>(),
+            )
+          : null,
       cache: HiveDigestCache(Hive.box<dynamic>(HiveBoxes.settings)),
       rolloverRepository: sl<BudgetRolloverRepository>(),
       budgetFilter: sl<BudgetExpenseFilter>(),
@@ -1188,10 +1198,12 @@ Future<void> initDependencyInjection() async {
   sl.registerLazySingleton(
     () => ParseVoiceExpenseUseCase(
       expenseRepository: sl<ExpenseRepository>(),
-      refiner: GemmaVoiceExpenseRefiner(
-        gemma: sl<GemmaManager>(),
-        device: sl<DeviceCapability>(),
-      ),
+      refiner: FeatureFlags.generativeAi
+          ? GemmaVoiceExpenseRefiner(
+              gemma: sl<GemmaManager>(),
+              device: sl<DeviceCapability>(),
+            )
+          : null,
     ),
   );
   sl.registerFactoryParam<VoiceEntryCubit, String, List<String>>(

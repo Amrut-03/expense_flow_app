@@ -81,9 +81,10 @@ class HybridRetrievalService implements RetrievalService {
     );
 
     aiPerf('  lexical ${sw.elapsedMilliseconds}ms (${keyword.length})');
-    if (semantic.isEmpty && keyword.isEmpty) {
-      return lexical.retrieve(query: query, topK: topK, minScore: minScore);
-    }
+    // Nothing matched: say so rather than fall back to the most recent
+    // chunks, which were shown as perfect matches and answered a question
+    // about one month with another month's figures.
+    if (semantic.isEmpty && keyword.isEmpty) return const [];
 
     return fuse(semantic, keyword, topK: topK);
   }

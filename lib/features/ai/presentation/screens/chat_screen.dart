@@ -1,3 +1,4 @@
+import 'package:expense_flow_app/core/config/feature_flags.dart';
 import '../../domain/entities/answer_chart.dart';
 import '../widgets/answer_chart_view.dart';
 import 'package:expense_flow_app/core/theme/app_text_styles.dart';
@@ -34,8 +35,9 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    // Load the model now so the first question doesn't wait for it.
-    context.read<AiModelCubit>().prepare();
+    // Load the model now so the first question doesn't wait for it. Builds
+    // without the on-device model never offer or load it.
+    if (FeatureFlags.generativeAi) context.read<AiModelCubit>().prepare();
   }
 
   bool _isStreaming(ChatState state) {
@@ -129,7 +131,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
               ),
-              AiModelBanner(palette: palette),
+              if (FeatureFlags.generativeAi) AiModelBanner(palette: palette),
               _inputBar(palette),
             ],
           ),
