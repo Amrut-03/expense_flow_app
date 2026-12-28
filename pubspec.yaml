@@ -40,6 +40,7 @@ dependencies:
   equatable: ^2.1.0
   get_it: ^9.2.1
   dartz: ^0.10.1
+  crypto: ^3.0.7
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   dio: ^5.10.0

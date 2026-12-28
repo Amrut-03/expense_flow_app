@@ -970,8 +970,15 @@ Future<void> initDependencyInjection() async {
         maxOutputTokens: 256,
         // This .task has no embedded chat template; see the field's docs.
         applyChatMlTemplate: true,
+        // Pinned to a commit, not `main`, and checked after download, so a
+        // change upstream can't swap the file the app loads. To move to a
+        // new upload, update all three values from the Hugging Face API
+        // (`/api/models/<repo>/tree/<commit>`: lfs.oid and size).
         defaultModelUrl:
-            'https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',
+            'https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/49bfd323c25c9dae2118906e1f3ffd16e0729b13/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',
+        defaultModelSha256:
+            'e608953f169aeb1bd7b9155fec2559825e08453fc209b84eda3a781ed0452fd2',
+        defaultModelSizeBytes: 546660344,
       ),
     ),
   );
@@ -1030,6 +1037,13 @@ Future<void> initDependencyInjection() async {
     () => PrepareAiModelUseCase(
       gemma: sl<GemmaManager>(),
       device: sl<DeviceCapability>(),
+      // Ask before a ~547 MB download on mobile data only.
+      isOnMobileData: () async {
+        final links = await sl<Connectivity>().checkConnectivity();
+        return links.contains(ConnectivityResult.mobile) &&
+            !links.contains(ConnectivityResult.wifi) &&
+            !links.contains(ConnectivityResult.ethernet);
+      },
     ),
   );
 

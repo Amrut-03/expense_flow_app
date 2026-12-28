@@ -14,6 +14,9 @@ enum AiModelPhase {
   /// Supported but not downloaded: offer the download.
   notInstalled,
 
+  /// The user asked to download while on mobile data: confirm first.
+  confirmMobileData,
+
   downloading,
 
   /// Installed; loading into memory.
@@ -55,6 +58,7 @@ class AiModelCubit extends Cubit<AiModelState> {
       case AiModelPhase.ready:
       case AiModelPhase.liteOnly:
       case AiModelPhase.notInstalled:
+      case AiModelPhase.confirmMobileData:
         return;
       case AiModelPhase.checking:
       case AiModelPhase.failed:
@@ -84,7 +88,38 @@ class AiModelCubit extends Cubit<AiModelState> {
     }
   }
 
-  /// Downloads and loads the model. Called from the user's tap.
+  /// Size of the model download, for the banner.
+  int get downloadSizeMb => _prepare.downloadSizeMb;
+
+  /// The user tapped Download: on mobile data, ask first; otherwise start.
+  Future<void> requestDownload() async {
+    if (_busy) return;
+    // Busy while checking, so a second tap can't start a download that this
+    // check would then cover with the mobile-data question.
+    _busy = true;
+    final bool mobile;
+    try {
+      mobile = await _prepare.isOnMobileData();
+    } finally {
+      _busy = false;
+    }
+    if (isClosed) return;
+    if (mobile) {
+      emit(const AiModelState(phase: AiModelPhase.confirmMobileData));
+      return;
+    }
+    await download();
+  }
+
+  /// The user declined the download on mobile data.
+  void declineDownload() {
+    if (state.phase == AiModelPhase.confirmMobileData) {
+      emit(const AiModelState(phase: AiModelPhase.notInstalled));
+    }
+  }
+
+  /// Downloads and loads the model. Called from the user's tap (directly, or
+  /// after confirming on mobile data).
   Future<void> download() async {
     if (_busy) return;
     _busy = true;
