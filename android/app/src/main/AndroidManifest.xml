@@ -16,7 +16,7 @@
     <!-- Voice expense entry (speech_to_text); asked only when the mic is tapped. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="expense_flow_app"
+        android:label="ExpenseFlow"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
