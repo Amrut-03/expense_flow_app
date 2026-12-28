@@ -3,6 +3,7 @@ import 'package:expense_flow_app/features/ai/domain/entities/embedding_chunk.dar
 import 'package:expense_flow_app/features/ai/domain/entities/retrieved_chunk.dart';
 import 'package:expense_flow_app/features/ai/domain/services/answer/answer_strategy.dart';
 import 'package:expense_flow_app/features/ai/domain/services/answer/device_capability.dart';
+import 'package:expense_flow_app/features/ai/domain/services/gemma/gemma_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Ram implements DeviceCapability {
@@ -13,6 +14,17 @@ class _Ram implements DeviceCapability {
   Future<int?> totalRamMb() async {
     calls++;
     return mb;
+  }
+}
+
+class _NoModel implements AnswerStrategy {
+  @override
+  Stream<String> answer({
+    required String question,
+    required List<RetrievedChunk> chunks,
+    List<ChatTurn> history = const [],
+  }) async* {
+    throw const AiModelNotInstalledException();
   }
 }
 
@@ -72,6 +84,16 @@ void main() {
       expect(text, contains('• Your Food budget of ₹4000 is 98% used.'));
       expect(text, isNot(contains('beyond maxFacts')));
       expect(text, contains(TemplateAnswerStrategy.liteNote));
+    });
+
+    test('uses a custom note when given', () async {
+      final text = await run(
+        const TemplateAnswerStrategy(
+          note: TemplateAnswerStrategy.modelMissingNote,
+        ),
+      );
+      expect(text, contains(TemplateAnswerStrategy.modelMissingNote));
+      expect(text, isNot(contains(TemplateAnswerStrategy.liteNote)));
     });
 
     test('says so when nothing matched', () async {
@@ -139,6 +161,30 @@ void main() {
         device: _Ram(8000),
       );
       await expectLater(run(s), throwsStateError);
+    });
+
+    test(
+      'uses the model-missing fallback when no model is installed',
+      () async {
+        final regular = _Scripted(['low-memory lite']);
+        final s = AdaptiveAnswerStrategy(
+          primary: _NoModel(),
+          fallback: regular,
+          modelMissingFallback: _Scripted(['download hint']),
+          device: _Ram(8000),
+        );
+        expect(await run(s), 'download hint');
+        expect(regular.calls, 0);
+      },
+    );
+
+    test('model missing without a dedicated fallback uses fallback', () async {
+      final s = AdaptiveAnswerStrategy(
+        primary: _NoModel(),
+        fallback: _Scripted(['lite']),
+        device: _Ram(8000),
+      );
+      expect(await run(s), 'lite');
     });
   });
 }

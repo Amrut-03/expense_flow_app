@@ -1,3 +1,4 @@
+import 'package:expense_flow_app/core/logging/ai_perf.dart';
 import '../services/answer/answer_strategy.dart';
 import '../services/retrieval/retrieval_service.dart';
 import '../services/safety/ai_safety_policy.dart';
@@ -36,6 +37,11 @@ class AskQuestionUseCase {
   /// afford it?"). Returns `null` to let the RAG pipeline answer.
   final Future<String?> Function(String question)? directAnswer;
 
+  /// Chunks retrieved per question. Kept small: the on-device model's
+  /// context window only fits a few entries (see `RagChatPromptBuilder`),
+  /// and lite mode shows at most four facts.
+  static const int defaultTopK = 4;
+
   /// Streams the answer to [question], retrieving up to [topK] chunks with a
   /// minimum cosine similarity of [minScore].
   ///
@@ -43,7 +49,7 @@ class AskQuestionUseCase {
   /// questions with conversational context.
   Stream<String> call(
     String question, {
-    int topK = RetrievalService.defaultTopK,
+    int topK = defaultTopK,
     double minScore = 0.0,
     List<ChatTurn> history = const [],
   }) async* {
@@ -51,6 +57,7 @@ class AskQuestionUseCase {
       throw ArgumentError.value(question, 'question', 'Must not be blank.');
     }
 
+    final sw = Stopwatch()..start();
     final verdict = safetyPolicy.assess(question);
     if (!verdict.isAllowed) {
       yield verdict.template!;
@@ -58,6 +65,8 @@ class AskQuestionUseCase {
     }
 
     final direct = await directAnswer?.call(question);
+    aiPerf('directAnswer ${sw.elapsedMilliseconds}ms (hit=${direct != null})');
+    sw.reset();
     if (direct != null) {
       yield direct;
       return;
@@ -68,6 +77,7 @@ class AskQuestionUseCase {
       topK: topK,
       minScore: minScore,
     );
+    aiPerf('retrieval ${sw.elapsedMilliseconds}ms, ${chunks.length} chunks');
 
     yield* answerStrategy.answer(
       question: question,

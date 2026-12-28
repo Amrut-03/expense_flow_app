@@ -1,3 +1,4 @@
+import 'package:expense_flow_app/core/logging/ai_perf.dart';
 import 'dart:async';
 
 import 'package:expense_flow_app/core/logging/app_log_buffer.dart';
@@ -47,7 +48,12 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     unawaited(() async {
       try {
-        await embedPendingChunks();
+        final sw = Stopwatch()..start();
+        aiPerf('embedding warm-up start');
+        final p = await embedPendingChunks();
+        aiPerf(
+          'embedding warm-up done ${sw.elapsedMilliseconds}ms, ${p.total} chunks',
+        );
       } catch (error, stackTrace) {
         _warmUpStarted = false;
         AppLogBuffer.instance.captureError(
@@ -58,6 +64,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       }
     }());
   }
+
+  /// Minimum interval between streamed-answer UI updates.
+  static const _streamFrame = Duration(milliseconds: 80);
 
   final List<ChatMessage> _conversation = [];
 
@@ -107,8 +116,16 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           .toList();
 
       final tokens = <String>[];
+      final sw = Stopwatch()..start();
+      aiPerf('question (${question.length} chars)');
+      // Rebuilding the chat on every token steals CPU from the on-device
+      // model on low-end phones, so the streamed text is refreshed at most
+      // every [_streamFrame]; the full answer is emitted when it completes.
+      final sinceEmit = Stopwatch()..start();
       await for (final rawToken in askQuestion(question, history: history)) {
         tokens.add(rawToken);
+        if (tokens.length > 1 && sinceEmit.elapsed < _streamFrame) continue;
+        sinceEmit.reset();
         emit(
           ChatAnswer(
             conversation: List.unmodifiable(_conversation),
@@ -117,6 +134,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         );
       }
 
+      aiPerf('answer complete ${sw.elapsedMilliseconds}ms');
       final answer = ChatBloc.cleanAnswer(tokens.join());
       if (answer.isEmpty) {
         _conversation.add(

@@ -1,3 +1,4 @@
+import 'package:expense_flow_app/core/logging/ai_perf.dart';
 import '../../../../../core/logging/app_log_buffer.dart';
 import '../../entities/retrieved_chunk.dart';
 import 'lexical_retrieval_service.dart';
@@ -56,6 +57,7 @@ class HybridRetrievalService implements RetrievalService {
     final pool = topK * candidateMultiplier;
 
     var semantic = const <RetrievedChunk>[];
+    final sw = Stopwatch()..start();
     try {
       semantic = await vector.retrieve(
         query: query,
@@ -70,12 +72,15 @@ class HybridRetrievalService implements RetrievalService {
       );
     }
 
+    aiPerf('  vector ${sw.elapsedMilliseconds}ms (${semantic.length})');
+    sw.reset();
     final keyword = await lexical.retrieveMatches(
       query: query,
       topK: pool,
       minScore: minScore,
     );
 
+    aiPerf('  lexical ${sw.elapsedMilliseconds}ms (${keyword.length})');
     if (semantic.isEmpty && keyword.isEmpty) {
       return lexical.retrieve(query: query, topK: topK, minScore: minScore);
     }

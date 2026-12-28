@@ -44,6 +44,14 @@ class GemmaVoiceExpenseRefiner implements VoiceExpenseRefiner {
       prompt,
       systemInstruction: systemInstruction,
     );
-    return (await tokens.toList()).join();
+    // The answer is one flat JSON object: stop at its closing brace instead
+    // of waiting for the model to end its turn. Leaving the loop cancels
+    // the stream, which stops generation and frees the model for the chat.
+    final out = StringBuffer();
+    await for (final token in tokens) {
+      out.write(token);
+      if (token.contains('}')) break;
+    }
+    return out.toString();
   }
 }

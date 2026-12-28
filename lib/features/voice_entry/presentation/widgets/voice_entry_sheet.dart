@@ -21,6 +21,9 @@ abstract final class VoiceEntrySheet {
     return NeuBottomSheet.show<VoiceExpenseDraft>(
       context: context,
       isScrollControlled: true,
+      // Above the tab shell, so the floating nav bar doesn't cover the
+      // sheet. Safe here: the sheet only needs app-wide blocs.
+      useRootNavigator: true,
       builder: (_) => BlocProvider(
         create: (_) => create()..start(),
         child: const _VoiceEntryView(),
