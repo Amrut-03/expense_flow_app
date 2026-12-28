@@ -273,10 +273,18 @@ class LexicalRetrievalService implements RetrievalService {
         _wordMatches(chunk.chunkType, token);
   }
 
+  static final RegExp _digitsOnly = RegExp(r'^\d+$');
+
   bool _wordMatches(String text, String token) {
     final lowerText = text.toLowerCase();
     return lowerText.split(_tokenSplit).any((word) {
       if (word.isEmpty) return false;
+      // Numbers match exactly: otherwise the year "2025" prefix-matched the
+      // day "20" or "2" in "Jul 20, 2026", so a question about one year
+      // ranked another year's chunk as a full match.
+      if (_digitsOnly.hasMatch(token) || _digitsOnly.hasMatch(word)) {
+        return word == token;
+      }
       return word == token || word.startsWith(token) || token.startsWith(word);
     });
   }

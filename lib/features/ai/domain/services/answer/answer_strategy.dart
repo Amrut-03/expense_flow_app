@@ -58,6 +58,13 @@ class TemplateAnswerStrategy implements AnswerStrategy {
       '(Download the AI model above to get written answers. Until then I\'m '
       'showing the matching facts from your data.)';
 
+  /// [note] for builds without the on-device model (FeatureFlags
+  /// .generativeAi off): every figure shown comes straight from the user's
+  /// data, so the note says only that, not that the phone is lacking.
+  static const factsOnlyNote =
+      '(These are the matching entries from your data, with figures as '
+      'recorded.)';
+
   static const nothingFound =
       'I couldn\'t find anything in your expenses that matches that. '
       'Try asking about a category, a month, a merchant or a budget.';

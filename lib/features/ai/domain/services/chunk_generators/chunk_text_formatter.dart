@@ -19,9 +19,11 @@ class ChunkTextFormatter {
     return '₹$value';
   }
 
-  /// Formats [date] as a short English date (for example `Aug 2`).
+  /// Formats [date] as a short English date with the year (for example
+  /// `Aug 2, 2026`). The year keeps the same month in different years
+  /// apart, so an answer about July 2025 can't quietly use July 2026.
   static String date(DateTime date) {
-    return DateFormat('MMM d', 'en_US').format(date);
+    return DateFormat('MMM d, yyyy', 'en_US').format(date);
   }
 
   /// Formats [date] as a month and year (for example `August 2026`).
