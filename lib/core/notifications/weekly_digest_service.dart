@@ -29,7 +29,8 @@ class WeeklyDigestService {
 
   Future<void> refresh() async {
     try {
-      final digest = await generate();
+      // Startup path: reword only if the model is already in memory.
+      final digest = await generate(loadModel: false);
       await scheduler.scheduleWeeklySummary(digest: digest);
       await _postToInboxOncePerWeek(digest);
     } catch (e, st) {

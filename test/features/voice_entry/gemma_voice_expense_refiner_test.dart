@@ -40,6 +40,8 @@ class _StreamingGemma implements GemmaManager {
   @override
   Future<bool> hasActiveModel() async => true;
   @override
+  bool get isModelLoaded => true;
+  @override
   Future<void> initialize() async {}
   @override
   Future<void> installDefaultModel({void Function(int)? onProgress}) async {}

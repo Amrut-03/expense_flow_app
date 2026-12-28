@@ -30,6 +30,9 @@ abstract interface class DigestWriter {
   /// low-memory device.
   Future<bool> isAvailable();
 
+  /// Whether the model is already in memory, so [rewrite] would not load it.
+  bool get isLoaded;
+
   Future<String> rewrite(List<String> facts);
 }
 
@@ -38,6 +41,10 @@ abstract interface class DigestWriter {
 abstract interface class DigestCache {
   ({String factsKey, List<String> lines, DateTime writtenAt})? read();
   Future<void> write(String factsKey, List<String> lines, DateTime writtenAt);
+
+  /// When the model last tried a rewrite, whether or not it was accepted.
+  DateTime? lastAttemptAt();
+  Future<void> markAttempt(DateTime at);
 }
 
 /// Produces the weekly digest: always the deterministic facts, reworded by
@@ -105,21 +112,34 @@ class GenerateWeeklyDigestUseCase {
   }
 
   /// [allowModel] false returns the cached rewrite or the template without
-  /// ever starting the model (used on the startup path).
-  Future<WeeklyDigest> call({bool allowModel = true}) async {
+  /// ever starting the model. [loadModel] false still lets an already-loaded
+  /// model reword the digest but never loads it (used on the startup path, so
+  /// a launch doesn't pull ~550 MB into memory just for the digest).
+  ///
+  /// The model is tried at most once per [minRewriteInterval], whether or not
+  /// its rewrite was accepted, so a rewrite that keeps failing the
+  /// faithfulness check doesn't run the model on every launch.
+  Future<WeeklyDigest> call({
+    bool allowModel = true,
+    bool loadModel = true,
+  }) async {
     final lines = await facts();
     final key = lines.join('|');
+
+    final w = writer;
+    // Builds without the model show the plain facts, never a rewrite cached
+    // by an earlier build that had it.
+    if (w == null) return WeeklyDigest(lines: lines, aiWritten: false);
 
     final cached = cache?.read();
     if (cached != null && cached.factsKey == key) {
       return WeeklyDigest(lines: cached.lines, aiWritten: true);
     }
 
-    final w = writer;
-    final recentlyWritten =
-        cached != null &&
-        _now().difference(cached.writtenAt) < minRewriteInterval;
-    if (!allowModel || w == null || recentlyWritten) {
+    final lastTry = cache?.lastAttemptAt() ?? cached?.writtenAt;
+    final triedRecently =
+        lastTry != null && _now().difference(lastTry) < minRewriteInterval;
+    if (!allowModel || triedRecently || (!loadModel && !w.isLoaded)) {
       return WeeklyDigest(lines: lines, aiWritten: false);
     }
 
@@ -127,6 +147,7 @@ class GenerateWeeklyDigestUseCase {
       if (!await w.isAvailable()) {
         return WeeklyDigest(lines: lines, aiWritten: false);
       }
+      await cache?.markAttempt(_now());
       final output = await w.rewrite(lines).timeout(rewriteTimeout);
       final accepted = DigestFaithfulness.accept(output, lines);
       if (accepted == null) return WeeklyDigest(lines: lines, aiWritten: false);

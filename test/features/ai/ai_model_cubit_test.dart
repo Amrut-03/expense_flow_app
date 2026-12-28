@@ -28,6 +28,10 @@ class _FakeGemma implements GemmaManager {
   @override
   Future<bool> hasActiveModel() async => installed;
 
+  /// Loaded once a successful initialize ran against an installed model.
+  @override
+  bool get isModelLoaded => installed && initCalls > 0 && !failInit;
+
   @override
   Future<void> installDefaultModel({
     void Function(int progress)? onProgress,
