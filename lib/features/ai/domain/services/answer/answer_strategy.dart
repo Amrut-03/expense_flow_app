@@ -42,13 +42,21 @@ class GemmaAnswerStrategy implements AnswerStrategy {
 /// "Lite mode": no LLM. Answers with the most relevant facts retrieved from
 /// the user's own data. Runs on any device, instantly, with zero RAM cost.
 class TemplateAnswerStrategy implements AnswerStrategy {
-  const TemplateAnswerStrategy({this.maxFacts = 4});
+  const TemplateAnswerStrategy({this.maxFacts = 4, this.note = liteNote});
 
   final int maxFacts;
+
+  /// Explains why the answer is a list of facts, shown after them.
+  final String note;
 
   static const liteNote =
       '(Lite mode: your phone has limited memory, so I\'m showing the '
       'matching facts from your data instead of a written answer.)';
+
+  /// [note] for when the on-device model simply isn't downloaded yet.
+  static const modelMissingNote =
+      '(Download the AI model above to get written answers. Until then I\'m '
+      'showing the matching facts from your data.)';
 
   static const nothingFound =
       'I couldn\'t find anything in your expenses that matches that. '
@@ -76,7 +84,7 @@ class TemplateAnswerStrategy implements AnswerStrategy {
     for (final fact in facts) {
       yield '• $fact\n';
     }
-    yield '\n$liteNote';
+    yield '\n$note';
   }
 }
 
@@ -90,15 +98,24 @@ class AdaptiveAnswerStrategy implements AnswerStrategy {
     required this.primary,
     required this.fallback,
     required this.device,
-    this.minRamMb = 3000,
+    this.modelMissingFallback,
+    this.minRamMb = defaultMinRamMb,
     this.onFallback,
   });
+
+  /// Phones sold as "3 GB" report ~2.7–2.9 GB.
+  static const int defaultMinRamMb = 3000;
 
   final AnswerStrategy primary;
   final AnswerStrategy fallback;
   final DeviceCapability device;
 
-  /// Below this, Gemma is skipped. Phones sold as "3 GB" report ~2.7–2.9 GB.
+  /// Used instead of [fallback] when the primary fails because no model is
+  /// installed yet ([AiModelNotInstalledException]), so the user isn't told
+  /// their phone lacks memory. Defaults to [fallback].
+  final AnswerStrategy? modelMissingFallback;
+
+  /// Below this, Gemma is skipped.
   final int minRamMb;
 
   /// Diagnostics hook (e.g. logging) when the fallback is used.
@@ -143,7 +160,10 @@ class AdaptiveAnswerStrategy implements AnswerStrategy {
     } catch (error) {
       if (emitted) rethrow;
       onFallback?.call(error);
-      yield* fallback.answer(
+      final useFallback = error is AiModelNotInstalledException
+          ? (modelMissingFallback ?? fallback)
+          : fallback;
+      yield* useFallback.answer(
         question: question,
         chunks: chunks,
         history: history,

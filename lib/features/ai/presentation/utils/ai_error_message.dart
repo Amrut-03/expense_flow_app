@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:expense_flow_app/core/error/error_formatter.dart';
 
+import '../../domain/services/gemma/gemma_manager.dart';
+
 /// Converts any error raised by the AI chat pipeline into a safe,
 /// user-presentable message.
 ///
@@ -14,6 +16,10 @@ String aiFriendlyError(
 }) {
   if (error is ArgumentError) {
     return 'Please type a question first.';
+  }
+
+  if (error is AiModelNotInstalledException) {
+    return 'The AI model isn\'t downloaded yet. Tap Download above the chat box.';
   }
 
   if (error is StateError) {
@@ -32,7 +38,7 @@ String _modelLifecycleMessage(String message, String fallback) {
 
   if (lower.contains('no ai model installed') ||
       lower.contains('no default model url')) {
-    return 'The AI model is not ready yet. Please set it up in Settings first.';
+    return 'The AI model isn\'t downloaded yet. Tap Download above the chat box.';
   }
 
   if (lower.contains('model') || lower.contains('download')) {

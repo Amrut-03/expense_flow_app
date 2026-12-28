@@ -13,6 +13,7 @@ import 'package:expense_flow_app/features/auth/presentation/screens/sign_in_scre
 import 'package:expense_flow_app/features/auth/presentation/screens/signup_screen.dart';
 import 'package:expense_flow_app/features/ai/presentation/screens/chat_screen.dart';
 import 'package:expense_flow_app/features/ai/presentation/bloc/chat_bloc.dart';
+import 'package:expense_flow_app/features/ai/presentation/cubit/ai_model_cubit.dart';
 import 'package:expense_flow_app/features/categories/presentation/screens/category_transaction_screen.dart';
 import 'package:expense_flow_app/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:expense_flow_app/features/expense/domain/entities/expense_entity.dart';
@@ -314,8 +315,13 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: '/chat',
-                builder: (context, state) => BlocProvider(
-                  create: (_) => sl<ChatBloc>(),
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => sl<ChatBloc>()),
+                    // Singleton that must outlive the screen (a download keeps
+                    // running when the user switches tabs), so not closed here.
+                    BlocProvider.value(value: sl<AiModelCubit>()),
+                  ],
                   child: const ChatScreen(),
                 ),
               ),

@@ -9,12 +9,14 @@ class NeuBottomSheet {
     required BuildContext context,
     required Widget Function(BuildContext) builder,
     bool isScrollControlled = false,
+    bool useRootNavigator = false,
   }) {
     final palette = context.read<ThemeCubit>().state.palette;
     return showModalBottomSheet<T>(
       context: context,
       backgroundColor: palette.background,
       isScrollControlled: isScrollControlled,
+      useRootNavigator: useRootNavigator,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),

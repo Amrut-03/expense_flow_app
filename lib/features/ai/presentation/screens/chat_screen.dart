@@ -17,6 +17,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../bloc/chat_bloc.dart';
 import '../bloc/chat_event.dart';
 import '../bloc/chat_state.dart';
+import '../cubit/ai_model_cubit.dart';
+import '../widgets/ai_model_banner.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -28,6 +30,13 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Load the model now so the first question doesn't wait for it.
+    context.read<AiModelCubit>().prepare();
+  }
 
   bool _isStreaming(ChatState state) {
     return state is ChatLoading ||
@@ -120,6 +129,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
               ),
+              AiModelBanner(palette: palette),
               _inputBar(palette),
             ],
           ),

@@ -4,8 +4,9 @@
 /// package out of the domain and presentation layers. Callers never build
 /// prompts here; they pass a ready-to-use prompt string.
 abstract interface class GemmaManager {
-  /// Initialises the Gemma runtime and preloads the active model when one is
-  /// installed. Safe to call repeatedly.
+  /// Initialises the Gemma runtime and loads the active model into memory
+  /// when one is installed, so the first question doesn't pay for it.
+  /// Safe to call repeatedly and concurrently.
   Future<void> initialize();
 
   /// Downloads and installs the model from [url], making it the active model.
@@ -16,8 +17,13 @@ abstract interface class GemmaManager {
     void Function(int progress)? onProgress,
   });
 
+  /// Downloads and installs the app's default model, then loads it.
+  ///
+  /// Throws [StateError] when no default model URL is configured.
+  Future<void> installDefaultModel({void Function(int progress)? onProgress});
+
   /// Whether a model is installed and active, i.e. [generateResponse] can
-  /// run without first downloading one.
+  /// run.
   Future<bool> hasActiveModel();
 
   /// Returns whether the model identified by [modelId] is installed.
@@ -28,7 +34,11 @@ abstract interface class GemmaManager {
   /// [systemInstruction], when provided, is sent as the model's system
   /// message so the model treats it as authoritative context (for example
   /// "answer only from the data below"). The stream completes when
-  /// generation finishes.
+  /// generation finishes or the output-token cap is reached.
+  ///
+  /// Never downloads a model: throws [AiModelNotInstalledException] when
+  /// none is installed, so callers can fall back instead of blocking on a
+  /// large download.
   ///
   /// Calls are serialised: a second call waits until the previous response
   /// stream has finished or been cancelled.
@@ -39,4 +49,12 @@ abstract interface class GemmaManager {
 
   /// Releases the loaded model and resets the Gemma runtime.
   Future<void> dispose();
+}
+
+/// Thrown by [GemmaManager.generateResponse] when no model is installed yet.
+class AiModelNotInstalledException implements Exception {
+  const AiModelNotInstalledException();
+
+  @override
+  String toString() => 'AiModelNotInstalledException: no AI model installed.';
 }

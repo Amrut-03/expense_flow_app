@@ -28,6 +28,15 @@
       }
     },
     {
+      "identity" : "cwlcatchexception",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/mattgallagher/CwlCatchException.git",
+      "state" : {
+        "revision" : "07b2ba21d361c223e25e3c1e924288742923f08c",
+        "version" : "2.2.1"
+      }
+    },
+    {
       "identity" : "firebase-ios-sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/firebase-ios-sdk",
@@ -43,6 +52,15 @@
       "state" : {
         "revision" : "dc39082d8881109d35b94b1c122164c0e8d08a55",
         "version" : "3.6.1"
+      }
+    },
+    {
+      "identity" : "google-mlkit-swiftpm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/d-date/google-mlkit-swiftpm",
+      "state" : {
+        "revision" : "f9c5ccb28a372ad0d025e26df094c42771b5cd01",
+        "version" : "9.0.2"
       }
     },
     {

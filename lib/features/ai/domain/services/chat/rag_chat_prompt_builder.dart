@@ -5,9 +5,15 @@ import 'chat_prompt_builder.dart';
 /// Retrieval-augmented prompt builder for the Gemma chat model.
 ///
 /// Composes a system instruction, the retrieved context entries, and the
-/// user's question into a single prompt. The context section is capped at
-/// [maxContextLength] characters so the prompt stays within the model's input
-/// window.
+/// user's question into a single prompt.
+///
+/// The on-device model has a ~1280-token context window shared by the
+/// prompt AND the answer, so every part is budgeted: a short instruction
+/// (~110 tokens), [maxContextLength] characters of context (~550 tokens; `₹`
+/// amounts and numbers tokenise poorly), [maxHistoryTurns] prior turns of at
+/// most [maxHistoryTurnLength] characters each, and the question. That leaves
+/// room for the answer. Sending more makes prefill slow and truncates the
+/// input or the answer.
 ///
 /// The instruction is returned separately via [systemInstruction] so the
 /// model receives it as its system message (chat-instruct models follow a
@@ -19,49 +25,31 @@ class RagChatPromptBuilder implements ChatPromptBuilder {
     this.systemInstruction = defaultSystemInstruction,
     this.maxContextLength = defaultMaxContextLength,
     this.maxHistoryTurns = defaultMaxHistoryTurns,
+    this.maxHistoryTurnLength = defaultMaxHistoryTurnLength,
   }) : assert(maxContextLength > 0),
-       assert(maxHistoryTurns > 0);
+       assert(maxHistoryTurns >= 0),
+       assert(maxHistoryTurnLength > 0);
 
-  /// Default instruction telling the model to answer from the provided
-  /// context only, always addressing the user in the second person.
+  /// Default instruction: answer only from the Context, in the second
+  /// person. Kept short on purpose; every token here is re-read on every
+  /// question. No worked examples: the 0.5B model copies an example's
+  /// amounts into answers as if they were the user's data.
   static const String defaultSystemInstruction =
-      'You are ExpenseFlow, a financial assistant that analyzes the USER\'s '
-      'expense data. The user owns the data in the Context below; you only '
-      'analyze it on their behalf. You are never the spender.\n'
-      '\n'
-      'Always refer to the user in the second person: "you spent", "your '
-      'biggest expense", "your budget". Never say "I spent", "I need to '
-      'control", or any other first-person phrase that implies the spending '
-      'is yours.\n'
-      '\n'
-      'Answer the user\'s question using ONLY the data provided in the '
-      'Context below. Never invent amounts, merchants, categories, or dates '
-      'that are not in the Context. If the Context does not contain the '
-      'answer, say that you do not know. Be concise and write the answer as '
-      'plain text.\n'
-      '\n'
-      'Examples of correct phrasing:\n'
-      'Context: "₹500 spent on Travel (Travel) on Jul 24."\n'
-      'Question: "What is my biggest expense?"\n'
-      'Correct: "Your biggest expense is ₹500 on Travel on Jul 24."\n'
-      'Incorrect: "I spent ₹500 on Travel on Jul 24."\n'
-      '\n'
-      'Context: "Your Food budget of ₹4000 is 98% used."\n'
-      'Question: "What expenses do I need to control?"\n'
-      'Correct: "Your Food budget of ₹4000 is 98% used, so it is the expense '
-      'to control first."\n'
-      'Incorrect: "I need to control my Food spending."\n'
-      '\n'
-      'Context: "In July 2026 you spent ₹22000 across 14 transactions."\n'
-      'Question: "How much did I spend in July?"\n'
-      'Correct: "You spent ₹22000 in July 2026 across 14 transactions."\n'
-      'Incorrect: "I spent ₹22000 in July."';
+      'You are ExpenseFlow, an assistant that analyzes the user\'s expense '
+      'data. Answer the question using ONLY the Context. Never invent '
+      'amounts, merchants, categories or dates. If the Context lacks the '
+      'answer, say you don\'t know. The spending is the user\'s, not yours: '
+      'say "you"/"your", never "I"/"my". Reply in 1-3 short plain-text '
+      'sentences.';
 
   /// Default cap on how many context characters are included in the prompt.
-  static const int defaultMaxContextLength = 6000;
+  static const int defaultMaxContextLength = 1800;
 
   /// Default cap on how many prior conversation turns are included.
-  static const int defaultMaxHistoryTurns = 6;
+  static const int defaultMaxHistoryTurns = 2;
+
+  /// Default cap on the characters kept from each prior turn.
+  static const int defaultMaxHistoryTurnLength = 240;
 
   /// Instruction prefix given to the model.
   @override
@@ -72,6 +60,9 @@ class RagChatPromptBuilder implements ChatPromptBuilder {
 
   /// Maximum number of prior conversation turns rendered into the prompt.
   final int maxHistoryTurns;
+
+  /// Maximum characters kept from each prior turn; longer turns are cut.
+  final int maxHistoryTurnLength;
 
   @override
   String build({
@@ -104,6 +95,7 @@ class RagChatPromptBuilder implements ChatPromptBuilder {
   /// distinguish speakers. Keeps at most [maxHistoryTurns] turns so long
   /// sessions do not overflow the context window.
   String _buildConversation(List<ChatTurn> history) {
+    if (maxHistoryTurns == 0) return '';
     final turns = history.length > maxHistoryTurns
         ? history.sublist(history.length - maxHistoryTurns)
         : history;
@@ -111,26 +103,34 @@ class RagChatPromptBuilder implements ChatPromptBuilder {
     return turns
         .map((turn) {
           final speaker = turn.isUser ? 'User' : 'Assistant';
-          return '$speaker: ${turn.text}';
+          final text = turn.text.trim();
+          final clipped = text.length > maxHistoryTurnLength
+              ? '${text.substring(0, maxHistoryTurnLength)}…'
+              : text;
+          return '$speaker: $clipped';
         })
         .join('\n');
   }
 
-  /// Serialises [chunks] into context entries, honouring [maxContextLength].
+  /// Serialises [chunks] (best first) into context entries, honouring
+  /// [maxContextLength].
+  ///
+  /// Whole entries only: an entry that no longer fits is skipped (a later,
+  /// shorter one may still fit) rather than cut mid-sentence, which tends to
+  /// produce half an amount or a dangling date. Only the first entry is ever
+  /// truncated, so the best match always makes it in.
   String _buildContext(List<RetrievedChunk> chunks) {
     final buffer = StringBuffer();
     var remaining = maxContextLength;
 
     for (final result in chunks) {
-      if (remaining <= 0) break;
-
       final entry = '[${result.chunk.chunkType}] ${result.chunk.text}';
-      if (entry.length > remaining) {
-        buffer.write(entry.substring(0, remaining));
-        remaining = 0;
-      } else {
+      if (entry.length + 1 <= remaining) {
         buffer.writeln(entry);
         remaining -= entry.length + 1;
+      } else if (buffer.isEmpty) {
+        buffer.write(entry.substring(0, remaining));
+        break;
       }
     }
 

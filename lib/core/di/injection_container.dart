@@ -89,6 +89,8 @@ import '../../features/ai/domain/services/retrieval/lexical_retrieval_service.da
 import '../../features/ai/domain/services/retrieval/vector_retrieval_service.dart';
 import '../../features/ai/domain/services/retrieval/hybrid_retrieval_service.dart';
 import '../../features/ai/presentation/bloc/chat_bloc.dart';
+import '../../features/ai/presentation/cubit/ai_model_cubit.dart';
+import '../../features/ai/domain/usecases/prepare_ai_model_usecase.dart';
 import '../../features/ai/domain/services/gemma/gemma_manager.dart';
 import '../../features/ai/data/gemma/gemma_manager_impl.dart';
 import '../../features/ai/data/gemma/gemma_model_config.dart';
@@ -957,6 +959,13 @@ Future<void> initDependencyInjection() async {
     () => GemmaManagerImpl(
       config: const GemmaModelConfig(
         modelType: ModelType.qwen,
+        // Matches the file's baked KV cache (`ekv1280`). Prompt + answer
+        // share it; RagChatPromptBuilder budgets the prompt to leave room
+        // for maxOutputTokens.
+        maxTokens: 1280,
+        maxOutputTokens: 256,
+        // This .task has no embedded chat template; see the field's docs.
+        applyChatMlTemplate: true,
         defaultModelUrl:
             'https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',
       ),
@@ -977,6 +986,9 @@ Future<void> initDependencyInjection() async {
         gemma: sl<GemmaManager>(),
       ),
       fallback: const TemplateAnswerStrategy(),
+      modelMissingFallback: const TemplateAnswerStrategy(
+        note: TemplateAnswerStrategy.modelMissingNote,
+      ),
       device: sl<DeviceCapability>(),
       onFallback: (reason) => AppLogBuffer.instance.captureError(
         'ai.liteMode',
@@ -1002,6 +1014,16 @@ Future<void> initDependencyInjection() async {
       directAnswer: sl<AnswerAffordabilityUseCase>().call,
     ),
   );
+
+  sl.registerLazySingleton(
+    () => PrepareAiModelUseCase(
+      gemma: sl<GemmaManager>(),
+      device: sl<DeviceCapability>(),
+    ),
+  );
+
+  // Singleton so a model download survives leaving the chat screen.
+  sl.registerLazySingleton(() => AiModelCubit(sl<PrepareAiModelUseCase>()));
 
   // Lazy singleton: the conversation survives navigation away from and back
   // to the chat screen, but is rebuilt fresh on app restart.
