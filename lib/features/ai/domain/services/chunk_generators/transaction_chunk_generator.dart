@@ -19,9 +19,12 @@ class TransactionChunkGenerator
         ? ''
         : ' — ${input.note}';
 
+    // States only the user's own tag. Whether it is deductible depends on
+    // their tax regime and limits, which the app doesn't know, so never claim
+    // it (the model or lite mode would repeat that as tax advice).
     final tax = input.taxSection == null
         ? ''
-        : ' Tax deductible under section ${input.taxSection}.';
+        : ' You tagged this under section ${input.taxSection}.';
 
     return '$amount spent on ${input.merchant} '
         '(${input.categoryName}) on $date.$note$tax';

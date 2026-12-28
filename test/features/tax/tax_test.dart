@@ -151,4 +151,22 @@ void main() {
     );
     expect(text, contains('section 80C'));
   });
+
+  // The app doesn't know the user's regime or limits, so the chunk (which
+  // lite mode shows verbatim) must state the tag, not claim deductibility.
+  test('transaction chunk states the tag without claiming deductibility', () {
+    final text = TransactionChunkGenerator().generate(
+      TransactionChunkInput(
+        id: '1',
+        merchant: 'LIC',
+        categoryName: 'Bills',
+        amount: 12000,
+        date: DateTime(2026, 5, 1),
+        taxSection: '80C',
+      ),
+    );
+    expect(text, contains('section 80C'));
+    expect(text, contains('tagged'));
+    expect(text.toLowerCase(), isNot(contains('deductible')));
+  });
 }
