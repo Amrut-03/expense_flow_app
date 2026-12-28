@@ -3321,6 +3321,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'your share {amount}'**
   String groups_yourShare(String amount);
+
+  /// No description provided for @chat_report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get chat_report;
+
+  /// No description provided for @chat_reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get chat_reportTitle;
+
+  /// No description provided for @chat_reportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question and this answer will be sent to the ExpenseFlow developer to review. Nothing else from your data is sent.'**
+  String get chat_reportBody;
+
+  /// No description provided for @chat_reportWrongFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong amounts or dates'**
+  String get chat_reportWrongFigures;
+
+  /// No description provided for @chat_reportOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive or harmful'**
+  String get chat_reportOffensive;
+
+  /// No description provided for @chat_reportAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives financial, tax or medical advice'**
+  String get chat_reportAdvice;
+
+  /// No description provided for @chat_reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get chat_reportOther;
+
+  /// No description provided for @chat_reportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get chat_reportSend;
+
+  /// No description provided for @chat_reportCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chat_reportCancel;
+
+  /// No description provided for @chat_reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks, your report will be sent to the developer.'**
+  String get chat_reportSent;
+
+  /// No description provided for @chat_reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the report. Please try again.'**
+  String get chat_reportFailed;
 }
 
 class _AppLocalizationsDelegate

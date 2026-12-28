@@ -1964,4 +1964,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String groups_yourShare(String amount) {
     return 'your share $amount';
   }
+
+  @override
+  String get chat_report => 'Report';
+
+  @override
+  String get chat_reportTitle => 'Report this answer';
+
+  @override
+  String get chat_reportBody =>
+      'Your question and this answer will be sent to the ExpenseFlow developer to review. Nothing else from your data is sent.';
+
+  @override
+  String get chat_reportWrongFigures => 'Wrong amounts or dates';
+
+  @override
+  String get chat_reportOffensive => 'Offensive or harmful';
+
+  @override
+  String get chat_reportAdvice => 'Gives financial, tax or medical advice';
+
+  @override
+  String get chat_reportOther => 'Something else';
+
+  @override
+  String get chat_reportSend => 'Send report';
+
+  @override
+  String get chat_reportCancel => 'Cancel';
+
+  @override
+  String get chat_reportSent =>
+      'Thanks, your report will be sent to the developer.';
+
+  @override
+  String get chat_reportFailed =>
+      'Couldn\'t send the report. Please try again.';
 }

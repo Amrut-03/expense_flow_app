@@ -643,5 +643,16 @@
   "groups_errorShares": "Shares must add up to the amount",
   "groups_you": "You",
   "groups_yourShare": "your share {amount}",
-  "@groups_yourShare": {"placeholders": {"amount": {"type": "String"}}}
+  "@groups_yourShare": {"placeholders": {"amount": {"type": "String"}}},
+  "chat_report": "Report",
+  "chat_reportTitle": "Report this answer",
+  "chat_reportBody": "Your question and this answer will be sent to the ExpenseFlow developer to review. Nothing else from your data is sent.",
+  "chat_reportWrongFigures": "Wrong amounts or dates",
+  "chat_reportOffensive": "Offensive or harmful",
+  "chat_reportAdvice": "Gives financial, tax or medical advice",
+  "chat_reportOther": "Something else",
+  "chat_reportSend": "Send report",
+  "chat_reportCancel": "Cancel",
+  "chat_reportSent": "Thanks, your report will be sent to the developer.",
+  "chat_reportFailed": "Couldn't send the report. Please try again."
 }

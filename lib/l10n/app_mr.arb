@@ -547,5 +547,16 @@
   "groups_errorPayer": "कोणी दिले ते निवडा",
   "groups_errorShares": "वाट्यांची बेरीज रकमेइतकी असावी",
   "groups_you": "तुम्ही",
-  "groups_yourShare": "तुमचा वाटा {amount}"
+  "groups_yourShare": "तुमचा वाटा {amount}",
+  "chat_report": "तक्रार करा",
+  "chat_reportTitle": "या उत्तराची तक्रार करा",
+  "chat_reportBody": "तुमचा प्रश्न आणि हे उत्तर तपासणीसाठी ExpenseFlow डेव्हलपरला पाठवले जाईल. तुमच्या डेटामधील इतर काहीही पाठवले जात नाही.",
+  "chat_reportWrongFigures": "चुकीची रक्कम किंवा तारीख",
+  "chat_reportOffensive": "आक्षेपार्ह किंवा हानिकारक",
+  "chat_reportAdvice": "आर्थिक, कर किंवा वैद्यकीय सल्ला देते",
+  "chat_reportOther": "दुसरे काही",
+  "chat_reportSend": "तक्रार पाठवा",
+  "chat_reportCancel": "रद्द करा",
+  "chat_reportSent": "धन्यवाद, तुमची तक्रार डेव्हलपरला पाठवली जाईल.",
+  "chat_reportFailed": "तक्रार पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा."
 }

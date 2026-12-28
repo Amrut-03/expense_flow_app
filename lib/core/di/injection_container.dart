@@ -1,4 +1,7 @@
 import '../config/feature_flags.dart';
+import '../../features/ai/data/repositories/firestore_ai_report_repository.dart';
+import '../../features/ai/domain/repositories/ai_report_repository.dart';
+import '../../features/ai/domain/usecases/report_ai_answer_usecase.dart';
 import '../constants/expense_category.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart' show Locale;
@@ -1028,6 +1031,17 @@ Future<void> initDependencyInjection() async {
       gemma: sl<GemmaManager>(),
       device: sl<DeviceCapability>(),
     ),
+  );
+
+  // "Report this answer" in the chat (Play AI-generated content policy).
+  sl.registerLazySingleton<AiReportRepository>(
+    () => FirestoreAiReportRepository(
+      firestore: sl<FirebaseFirestore>(),
+      getUid: () => sl<fb.FirebaseAuth>().currentUser?.uid,
+    ),
+  );
+  sl.registerLazySingleton(
+    () => ReportAiAnswerUseCase(sl<AiReportRepository>()),
   );
 
   // Singleton so a model download survives leaving the chat screen.

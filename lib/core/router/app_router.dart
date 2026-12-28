@@ -1,3 +1,4 @@
+import '../../features/ai/domain/usecases/report_ai_answer_usecase.dart';
 import 'package:expense_flow_app/features/insights/presentation/cubit/wrapped_cubit.dart';
 import 'package:expense_flow_app/features/insights/presentation/screens/wrapped_screen.dart';
 import 'package:expense_flow_app/features/budget/presentation/bloc/envelope_cubit.dart';
@@ -315,16 +316,19 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: '/chat',
-                builder: (context, state) => MultiBlocProvider(
-                  providers: [
-                    // Owns a fresh bloc (registered as a factory); closed
-                    // when sign-out tears down the shell.
-                    BlocProvider(create: (_) => sl<ChatBloc>()),
-                    // Singleton that must outlive the screen (a download keeps
-                    // running when the user switches tabs), so not closed here.
-                    BlocProvider.value(value: sl<AiModelCubit>()),
-                  ],
-                  child: const ChatScreen(),
+                builder: (context, state) => RepositoryProvider.value(
+                  value: sl<ReportAiAnswerUseCase>(),
+                  child: MultiBlocProvider(
+                    providers: [
+                      // Owns a fresh bloc (registered as a factory); closed
+                      // when sign-out tears down the shell.
+                      BlocProvider(create: (_) => sl<ChatBloc>()),
+                      // Singleton that must outlive the screen (a download keeps
+                      // running when the user switches tabs), so not closed here.
+                      BlocProvider.value(value: sl<AiModelCubit>()),
+                    ],
+                    child: const ChatScreen(),
+                  ),
                 ),
               ),
             ],
