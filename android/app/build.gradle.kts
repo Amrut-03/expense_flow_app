@@ -65,7 +65,9 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Play requires API 36 for new apps and updates. Never go below it,
+        // even if an older Flutter SDK defaults to less.
+        targetSdk = maxOf(flutter.targetSdkVersion, 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -78,6 +80,9 @@ android {
             isShrinkResources = true
             // Signing with the release key from key.properties (local) or
             // ANDROID_KEYSTORE_* env vars (CI). Fall back to debug keys.
+            // Without the upload key this falls back to debug signing, which
+            // Play rejects; the release-task check below stops such a build
+            // unless ALLOW_DEBUG_SIGNED_RELEASE=true (local testing only).
             signingConfig = if (hasReleaseSigning()) {
                 signingConfigs.getByName("release")
             } else {
@@ -88,6 +93,24 @@ android {
                 "proguard-rules.pro"
             )
         }
+    }
+}
+
+// Fail a release build that would be debug-signed, instead of producing a
+// bundle Play rejects after upload.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any {
+        it.project == project &&
+            (it.name == "bundleRelease" || it.name == "assembleRelease")
+    }
+    if (buildsRelease && !hasReleaseSigning() &&
+        System.getenv("ALLOW_DEBUG_SIGNED_RELEASE") != "true"
+    ) {
+        throw GradleException(
+            "Release signing key not found. Add android/key.properties or " +
+                "the ANDROID_KEYSTORE* env vars, or set " +
+                "ALLOW_DEBUG_SIGNED_RELEASE=true for a local test build."
+        )
     }
 }
 
