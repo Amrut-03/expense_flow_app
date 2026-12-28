@@ -8,6 +8,9 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:expense_flow_app/features/auth/data/datasources/auth_datasource_impl.dart';
 import 'package:expense_flow_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:expense_flow_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:expense_flow_app/features/auth/data/datasources/firestore_account_data_eraser.dart';
+import 'package:expense_flow_app/features/auth/data/datasources/local_account_data_eraser.dart';
+import 'package:expense_flow_app/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:expense_flow_app/features/auth/domain/usecases/forgot_password_usecase.dart';
 import 'package:expense_flow_app/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:expense_flow_app/features/auth/domain/usecases/sign_in_usecase.dart';
@@ -268,6 +271,16 @@ Future<void> initDependencyInjection() async {
   sl.registerLazySingleton(() => SignInWithGoogleUseCase(sl()));
   sl.registerLazySingleton(() => ForgotPasswordUseCase(sl()));
   sl.registerLazySingleton(() => UpdateProfileUseCase(sl()));
+  sl.registerLazySingleton(
+    () => DeleteAccountUseCase(
+      auth: sl(),
+      cloud: FirestoreAccountDataEraser(sl()),
+      local: HiveLocalAccountDataEraser(
+        clearHomeWidget: () => sl<HomeWidgetSync>().clear(),
+      ),
+      network: sl(),
+    ),
+  );
 
   sl.registerFactory(
     () => AuthBloc(
@@ -278,6 +291,7 @@ Future<void> initDependencyInjection() async {
       signOutUseCase: sl(),
       forgotPasswordUseCase: sl(),
       updateProfileUseCase: sl(),
+      deleteAccountUseCase: sl(),
     ),
   );
 

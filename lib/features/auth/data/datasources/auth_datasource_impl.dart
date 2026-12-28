@@ -16,6 +16,13 @@ abstract class AuthDataSource {
   Future<void> forgotPassword(String email);
 
   Future<UserModel> updateProfile(String displayName);
+
+  bool get usesPassword;
+
+  /// Signs the current user in again and returns their uid.
+  Future<String> reauthenticate({String? password});
+
+  Future<void> deleteCurrentUser();
 }
 
 class AuthDataSourceImpl implements AuthDataSource {
@@ -72,6 +79,56 @@ class AuthDataSourceImpl implements AuthDataSource {
   Future<void> signOut() async {
     await firebaseAuth.signOut();
     await googleSignIn.signOut();
+  }
+
+  @override
+  bool get usesPassword =>
+      firebaseAuth.currentUser?.providerData.any(
+        (p) => p.providerId == EmailAuthProvider.PROVIDER_ID,
+      ) ??
+      false;
+
+  @override
+  Future<String> reauthenticate({String? password}) async {
+    final user = firebaseAuth.currentUser;
+    if (user == null) {
+      throw fb.FirebaseAuthException(
+        code: 'user-not-found',
+        message: 'No signed-in user',
+      );
+    }
+
+    final AuthCredential credential;
+    if (usesPassword) {
+      if (password == null || password.isEmpty || user.email == null) {
+        throw fb.FirebaseAuthException(code: 'missing-password');
+      }
+      credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: password,
+      );
+    } else {
+      final account = await googleSignIn.authenticate();
+      credential = GoogleAuthProvider.credential(
+        idToken: account.authentication.idToken,
+      );
+    }
+
+    // Throws user-mismatch if a different Google account was picked.
+    await user.reauthenticateWithCredential(credential);
+    return user.uid;
+  }
+
+  @override
+  Future<void> deleteCurrentUser() async {
+    final user = firebaseAuth.currentUser;
+    if (user == null) return;
+    await user.delete();
+    try {
+      await googleSignIn.signOut();
+    } catch (_) {
+      // Not signed in with Google.
+    }
   }
 
   @override

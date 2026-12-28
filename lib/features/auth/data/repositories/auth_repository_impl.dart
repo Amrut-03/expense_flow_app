@@ -164,8 +164,55 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  bool get usesPassword => remoteDataSource.usesPassword;
+
+  @override
+  Future<Either<Failure, String>> reauthenticate({String? password}) async {
+    try {
+      return Right(await remoteDataSource.reauthenticate(password: password));
+    } on fb.FirebaseAuthException catch (e, st) {
+      AppLogBuffer.instance.captureError('auth.reauthenticate', e, st);
+      return Left(ServerFailure(_mapAuthError(e)));
+    } on GoogleSignInException catch (e, st) {
+      AppLogBuffer.instance.captureError('auth.reauthenticate', e, st);
+      return Left(
+        ServerFailure(
+          e.code == GoogleSignInExceptionCode.canceled
+              ? 'Account not deleted: Google sign-in was cancelled'
+              : friendlyError(e),
+        ),
+      );
+    } catch (e, st) {
+      AppLogBuffer.instance.captureError('auth.reauthenticate', e, st);
+      return Left(ServerFailure(friendlyError(e)));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteCurrentUser() async {
+    try {
+      await remoteDataSource.deleteCurrentUser();
+      return const Right(null);
+    } on fb.FirebaseAuthException catch (e, st) {
+      AppLogBuffer.instance.captureError('auth.deleteCurrentUser', e, st);
+      return Left(ServerFailure(_mapAuthError(e)));
+    } catch (e, st) {
+      AppLogBuffer.instance.captureError('auth.deleteCurrentUser', e, st);
+      return Left(ServerFailure(friendlyError(e)));
+    }
+  }
+
   String _mapAuthError(fb.FirebaseAuthException e) {
     switch (e.code) {
+      case 'missing-password':
+        return 'Enter your password';
+      case 'invalid-credential':
+        return 'Incorrect password';
+      case 'user-mismatch':
+        return 'Pick the Google account you signed in with';
+      case 'requires-recent-login':
+        return 'Please sign in again, then delete your account';
       case 'user-not-found':
         return 'No account found with this email';
       case 'wrong-password':

@@ -21,6 +21,10 @@ class _BoxSpec<T> {
   Future<Box<T>> open(HiveCipher? cipher) =>
       Hive.openBox<T>(name, encryptionCipher: cipher);
 
+  /// Empties the open box, using its value type: Hive refuses `box<dynamic>`
+  /// for a box opened as `Box<ExpenseModel>`.
+  Future<void> clear() => Hive.box<T>(name).clear();
+
   /// Re-writes a legacy plaintext box encrypted.
   Future<void> migrate(HiveCipher cipher) async {
     final plain = await open(null);
@@ -61,6 +65,21 @@ abstract final class SecureHive {
     _BoxSpec<dynamic>(HiveBoxes.capturedTransactions),
     _BoxSpec<dynamic>(HiveBoxes.spendingEvents),
   ];
+
+  /// Empties the open box [name] with the value type it was opened with.
+  /// Boxes SecureHive doesn't manage are treated as untyped.
+  static Future<void> clearOpenBox(String name) async {
+    for (final spec in _boxes) {
+      if (spec.name != name) continue;
+      try {
+        return await spec.clear();
+      } on HiveError {
+        // Opened without its type (e.g. before SecureHive ran): fall through.
+        break;
+      }
+    }
+    await Hive.box<dynamic>(name).clear();
+  }
 
   /// Registers every Hive type adapter. Safe to call more than once (for
   /// example from a background isolate).

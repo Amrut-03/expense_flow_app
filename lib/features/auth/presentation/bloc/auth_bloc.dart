@@ -1,3 +1,4 @@
+import 'package:expense_flow_app/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:expense_flow_app/features/auth/domain/usecases/forgot_password_usecase.dart';
 import 'package:expense_flow_app/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:expense_flow_app/features/auth/domain/usecases/sign_out_usecase.dart';
@@ -18,6 +19,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignOutUseCase signOutUseCase;
   final ForgotPasswordUseCase forgotPasswordUseCase;
   final UpdateProfileUseCase updateProfileUseCase;
+  final DeleteAccountUseCase deleteAccountUseCase;
 
   AuthBloc({
     required this.getCurrentUserUseCase,
@@ -27,6 +29,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.signOutUseCase,
     required this.forgotPasswordUseCase,
     required this.updateProfileUseCase,
+    required this.deleteAccountUseCase,
   }) : super(AuthInitial()) {
     on<CheckAuthStatus>(_onCheckAuthStatus);
     on<SignInRequested>(_onSignIn);
@@ -35,6 +38,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<SignOutRequested>(_onSignOut);
     on<ForgotPasswordRequested>(_onForgotPassword);
     on<UpdateProfileRequested>(_onUpdateProfile);
+    on<DeleteAccountRequested>(_onDeleteAccount);
   }
 
   Future<void> _onCheckAuthStatus(
@@ -99,6 +103,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (failure) => emit(AuthError(failure.message)),
       (_) => emit(Unauthenticated()),
     );
+  }
+
+  Future<void> _onDeleteAccount(
+    DeleteAccountRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final previous = state;
+    emit(AuthLoading());
+
+    final result = await deleteAccountUseCase(password: event.password);
+
+    result.fold((failure) {
+      emit(AuthError(failure.message));
+      // Still signed in: put the profile back so Settings keeps showing it.
+      if (previous is Authenticated) emit(previous);
+    }, (_) => emit(Unauthenticated()));
   }
 
   Future<void> _onForgotPassword(

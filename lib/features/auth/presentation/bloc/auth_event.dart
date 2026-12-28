@@ -63,3 +63,14 @@ class UpdateProfileRequested extends AuthEvent {
   @override
   List<Object?> get props => [displayName];
 }
+
+/// Delete the account and all its data. [password] is needed for password
+/// accounts; Google accounts pick their account again instead.
+class DeleteAccountRequested extends AuthEvent {
+  final String? password;
+
+  const DeleteAccountRequested({this.password});
+
+  @override
+  List<Object?> get props => [password];
+}

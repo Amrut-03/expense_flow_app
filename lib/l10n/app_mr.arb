@@ -54,6 +54,13 @@
   "auth_logOut": "लॉग आउट",
   "auth_logOutQuestion": "लॉग आउट करायचे?",
   "auth_logOutSubtitle": "आपल्या डेटामध्ये प्रवेश करण्यासाठी तुम्हाला पुन्हा साइन इन करावे लागेल.",
+  "settings_deleteAccount": "खाते हटवा",
+  "settings_deleteAccountQuestion": "तुमचे खाते हटवायचे?",
+  "settings_deleteAccountBody": "यामुळे तुमचे ExpenseFlow खाते आणि त्यासोबत ठेवलेले खर्च, बजेट, सेटिंग्ज आणि रिपोर्ट या फोनवरून आणि क्लाउडमधून कायमचे हटवले जातील. तुम्ही तुमच्या गटांमधून बाहेर पडाल; इतर लोक अजूनही वापरत असलेल्या गटांमध्ये तुम्ही जोडलेले खर्च त्यांचा हिशेब बरोबर राहावा म्हणून तसेच राहतील. हे पूर्ववत करता येणार नाही.",
+  "settings_deleteAccountPasswordHint": "तुमचा पासवर्ड",
+  "settings_deleteAccountGoogleNote": "खात्री करण्यासाठी तुम्हाला तुमचे Google खाते निवडण्यास सांगितले जाईल.",
+  "settings_deleteAccountConfirm": "कायमचे हटवा",
+  "settings_accountDeleted": "तुमचे खाते हटवले गेले.",
   "auth_profileUpdated": "प्रोफाइल अपडेट झाले",
 
   "settings_title": "सेटिंग्ज",

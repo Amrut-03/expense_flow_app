@@ -164,6 +164,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'You will need to sign in again to access your data.';
 
   @override
+  String get settings_deleteAccount => 'Delete account';
+
+  @override
+  String get settings_deleteAccountQuestion => 'Delete your account?';
+
+  @override
+  String get settings_deleteAccountBody =>
+      'This permanently deletes your ExpenseFlow account and the expenses, budgets, settings and reports stored with it, on this phone and in the cloud. You\'ll leave your groups; expenses you added to groups other people still use are kept so their balances add up. This can\'t be undone.';
+
+  @override
+  String get settings_deleteAccountPasswordHint => 'Your password';
+
+  @override
+  String get settings_deleteAccountGoogleNote =>
+      'To confirm, you\'ll be asked to pick your Google account.';
+
+  @override
+  String get settings_deleteAccountConfirm => 'Delete permanently';
+
+  @override
+  String get settings_accountDeleted => 'Your account was deleted.';
+
+  @override
   String get auth_profileUpdated => 'Profile updated';
 
   @override

@@ -1,3 +1,5 @@
+import 'package:expense_flow_app/core/di/injection_container.dart';
+import 'package:expense_flow_app/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:expense_flow_app/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,6 +43,9 @@ class SettingScreen extends StatefulWidget {
 
 class _SettingScreenState extends State<SettingScreen> {
   bool _awaitingEdit = false;
+
+  /// Set while the account is being deleted: blocks taps and shows progress.
+  bool _deletingAccount = false;
   String _displayName = 'Guest';
   String _email = '';
   String? _photoUrl;
@@ -158,6 +163,13 @@ class _SettingScreenState extends State<SettingScreen> {
           child: BlocListener<AuthBloc, AuthState>(
             listener: (context, state) {
               if (state is Unauthenticated) {
+                if (_deletingAccount) {
+                  NeuSnackBar.show(
+                    context: context,
+                    message: l10n.settings_accountDeleted,
+                    type: NeuSnackBarType.success,
+                  );
+                }
                 context.go('/login');
               } else if (state is Authenticated) {
                 setState(() {
@@ -172,6 +184,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   }
                 });
               } else if (state is AuthError) {
+                if (_deletingAccount) setState(() => _deletingAccount = false);
                 NeuSnackBar.show(
                   context: context,
                   message: state.message,
@@ -179,7 +192,9 @@ class _SettingScreenState extends State<SettingScreen> {
                 );
               }
             },
-            child: SingleChildScrollView(
+            child: AbsorbPointer(
+              absorbing: _deletingAccount,
+              child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,9 +532,33 @@ class _SettingScreenState extends State<SettingScreen> {
                       .animate(delay: 440.ms)
                       .fadeIn(duration: 260.ms, curve: Curves.easeOut)
                       .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
+                  SizedBox(height: 12.h),
+                  SettingsTile(
+                        key: const Key('settings_deleteAccount'),
+                        emoji: '🗑️',
+                        label: l10n.settings_deleteAccount,
+                        trailing: _deletingAccount
+                            ? SizedBox(
+                                width: 18.sp,
+                                height: 18.sp,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                Icons.chevron_right,
+                                color: palette.textDark.withValues(alpha: .4),
+                                size: 20.sp,
+                              ),
+                        onTap: _confirmDeleteAccount,
+                      )
+                      .animate(delay: 480.ms)
+                      .fadeIn(duration: 260.ms, curve: Curves.easeOut)
+                      .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
                   SizedBox(height: 24.h),
                 ],
               ),
+            ),
             ),
           ),
         ),
@@ -748,6 +787,26 @@ class _SettingScreenState extends State<SettingScreen> {
     }
   }
 
+  /// Explains what deleting the account removes, asks for the password on
+  /// password accounts, then starts the deletion. Google accounts confirm by
+  /// picking their account when the deletion starts.
+  Future<void> _confirmDeleteAccount() async {
+    final needsPassword = sl<DeleteAccountUseCase>().needsPassword;
+
+    // The typed password, '' for Google accounts, or null if cancelled.
+    final password = await NeuBottomSheet.show<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _DeleteAccountSheet(needsPassword: needsPassword),
+    );
+    if (password == null || !mounted) return;
+
+    setState(() => _deletingAccount = true);
+    context.read<AuthBloc>().add(
+      DeleteAccountRequested(password: needsPassword ? password : null),
+    );
+  }
+
   String _localeLabel(String code) {
     switch (code) {
       case 'hi':
@@ -833,6 +892,114 @@ class _SettingScreenState extends State<SettingScreen> {
           },
         );
       },
+    );
+  }
+}
+
+/// Confirmation sheet for deleting the account. Owns the password
+/// controller, so it is disposed only after the sheet's closing animation.
+/// Pops the typed password ('' when [needsPassword] is false), or null.
+class _DeleteAccountSheet extends StatefulWidget {
+  const _DeleteAccountSheet({required this.needsPassword});
+
+  final bool needsPassword;
+
+  @override
+  State<_DeleteAccountSheet> createState() => _DeleteAccountSheetState();
+}
+
+class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
+  final _password = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? true) {
+      Navigator.of(context).pop(widget.needsPassword ? _password.text : '');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.read<ThemeCubit>().state.palette;
+    final l10n = AppLocalizations.of(context);
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20.w,
+          12.h,
+          20.w,
+          12.h + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SheetDragHandle(),
+              SizedBox(height: 20.h),
+              Text(
+                l10n.settings_deleteAccountQuestion,
+                style: AppTextStyles.manrope(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                  color: palette.textDark,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                l10n.settings_deleteAccountBody,
+                style: AppTextStyles.manrope(
+                  fontSize: 13.sp,
+                  color: palette.textDark.withValues(alpha: .6),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              if (widget.needsPassword)
+                NeuTextField(
+                  key: const Key('settings_deleteAccountPassword'),
+                  controller: _password,
+                  hint: l10n.settings_deleteAccountPasswordHint,
+                  obscureText: true,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  validator: (value) => value == null || value.isEmpty
+                      ? l10n.settings_deleteAccountPasswordHint
+                      : null,
+                  onFieldSubmitted: (_) => _submit(),
+                )
+              else
+                Text(
+                  l10n.settings_deleteAccountGoogleNote,
+                  style: AppTextStyles.manrope(
+                    fontSize: 13.sp,
+                    color: palette.textDark.withValues(alpha: .6),
+                  ),
+                ),
+              SizedBox(height: 16.h),
+              NeuButton(
+                label: l10n.common_cancel,
+                onTap: () => Navigator.of(context).pop(),
+              ),
+              SizedBox(height: 12.h),
+              NeuButton(
+                key: const Key('settings_deleteAccountConfirm'),
+                label: l10n.settings_deleteAccountConfirm,
+                onTap: _submit,
+                bgColor: palette.accent,
+              ),
+              SizedBox(height: 12.h),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

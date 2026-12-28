@@ -400,6 +400,48 @@ abstract class AppLocalizations {
   /// **'You will need to sign in again to access your data.'**
   String get auth_logOutSubtitle;
 
+  /// No description provided for @settings_deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settings_deleteAccount;
+
+  /// No description provided for @settings_deleteAccountQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get settings_deleteAccountQuestion;
+
+  /// No description provided for @settings_deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your ExpenseFlow account and the expenses, budgets, settings and reports stored with it, on this phone and in the cloud. You\'ll leave your groups; expenses you added to groups other people still use are kept so their balances add up. This can\'t be undone.'**
+  String get settings_deleteAccountBody;
+
+  /// No description provided for @settings_deleteAccountPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get settings_deleteAccountPasswordHint;
+
+  /// No description provided for @settings_deleteAccountGoogleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, you\'ll be asked to pick your Google account.'**
+  String get settings_deleteAccountGoogleNote;
+
+  /// No description provided for @settings_deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get settings_deleteAccountConfirm;
+
+  /// No description provided for @settings_accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get settings_accountDeleted;
+
   /// No description provided for @auth_profileUpdated.
   ///
   /// In en, this message translates to:
